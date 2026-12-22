@@ -1,0 +1,176 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import { url } from '../lib/site';
+
+const faqs: { cat: string; items: { q: string; a: string }[] }[] = [
+  {
+    cat: 'Getting started',
+    items: [
+      { q: 'Do I need prior programming experience?', a: 'No. The labs start with visual block programming in BlocklyProp and build up gradually. If you can follow a recipe, you can follow Lab 1.' },
+      { q: 'Do I need prior electronics experience?', a: 'No. Sensors plug into labeled sockets and each lab shows exactly where everything connects. The <a href="HW">hardware guide</a> explains every part of the board.' },
+      { q: 'What software do I need?', a: 'A modern web browser, BlocklyProp Solo and the BlocklyProp Launcher. Some Windows computers also need the FTDI USB driver. Everything is linked on the <a href="RES">resources page</a>.' },
+      { q: 'Which order should I do the labs in?', a: 'In order. Each lab reuses skills from the one before it, and the capstone (Lab 10) combines nearly everything.' },
+    ],
+  },
+  {
+    cat: 'Hardware',
+    items: [
+      { q: 'What hardware do the labs use?', a: 'The Parallax Propeller Activity Board WX, a custom green shield, and a kit of sensors (temperature/humidity, PAR, soil moisture, distance) and actuators (servo, pump, relays, speaker).' },
+      { q: 'Can I try things without the hardware?', a: 'Yes. Every lab includes in-browser simulators, and the <a href="PG">playground</a> collects them all so you can experiment anywhere.' },
+      { q: 'My board isn’t detected. What should I check?', a: 'Make sure BlocklyProp Launcher is running, use a data-capable USB cable, and install the FTDI driver on Windows. See troubleshooting on the <a href="RES">resources page</a>.' },
+      { q: 'Why won’t my servo or pump move?', a: 'Motors need the power switch in position 2 and an external power adapter. Also check the servo header jumper and relay wiring.' },
+    ],
+  },
+  {
+    cat: 'Using this site',
+    items: [
+      { q: 'How is my progress saved?', a: 'Your completed labs, checklists and theme preference are saved in your browser’s local storage. Nothing is sent to a server, so progress stays on the device and browser you use.' },
+      { q: 'How do I search?', a: 'Press <kbd>Ctrl</kbd> + <kbd>K</kbd> (or <kbd>/</kbd>) anywhere to search labs, sections and pages.' },
+      { q: 'Can I print a lab?', a: 'Yes. Use your browser’s print command. Navigation and interactive widgets are hidden for a clean printout.' },
+      { q: 'I found a mistake. How can I report it?', a: 'Open an issue or pull request on the <a href="GH" target="_blank" rel="noopener">GitHub repository</a>. Contributions are welcome!' },
+    ],
+  },
+];
+
+const links: Record<string, string> = {
+  HW: url('/hardware'),
+  RES: url('/resources'),
+  PG: url('/playground'),
+  GH: 'https://github.com/UCDavis-AgTech-Lab/IoT4Ag',
+};
+const fill = (s: string) => s.replace(/href="(HW|RES|PG|GH)"/g, (_, k: string) => `href="${links[k]}"`);
+---
+
+<BaseLayout title="FAQ" description="Frequently asked questions about the IoT4Ag labs, hardware and website.">
+  <section class="page-hero">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href={url('/')}>Home</a>
+        <Icon name="chevron-right" size={14} />
+        <span>FAQ</span>
+      </nav>
+      <span class="eyebrow"><Icon name="circle-help" size={16} /> Help</span>
+      <h1>Frequently asked questions</h1>
+      <p class="lead">Quick answers about getting started, the hardware and how this site works.</p>
+    </div>
+  </section>
+
+  <section class="section-tight">
+    <div class="container faq-wrap">
+      {
+        faqs.map((g) => (
+          <div class="faq-group">
+            <h2>{g.cat}</h2>
+            {g.items.map((f) => (
+              <details class="faq">
+                <summary>
+                  <span>{f.q}</span>
+                  <span class="plus" aria-hidden="true" />
+                </summary>
+                <p set:html={fill(f.a)} />
+              </details>
+            ))}
+          </div>
+        ))
+      }
+      <div class="card still">
+        <Icon name="message-circle-question" size={24} />
+        <div>
+          <b>Still stuck?</b>
+          <p class="muted">Check the <a href={url('/resources')}>resources</a> or ask your instructor.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .faq-wrap {
+    max-width: 860px;
+  }
+
+  .faq-group + .faq-group {
+    margin-top: 2.5rem;
+  }
+
+  .faq-group h2 {
+    font-size: 1.3rem;
+    margin-bottom: 1rem;
+  }
+
+  .faq {
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--surface);
+    margin-bottom: 0.6rem;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  .faq[open] {
+    border-color: var(--gold-500);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .faq summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.05rem 1.25rem;
+    cursor: pointer;
+    font-weight: 600;
+    list-style: none;
+  }
+
+  .faq summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .plus {
+    position: relative;
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+  }
+
+  .plus::before,
+  .plus::after {
+    content: '';
+    position: absolute;
+    inset: 6px 0 auto;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--gold-600);
+    transition: transform 0.25s;
+  }
+
+  .plus::after {
+    transform: rotate(90deg);
+  }
+
+  .faq[open] .plus::after {
+    transform: rotate(0);
+  }
+
+  .faq p {
+    margin: 0;
+    padding: 0 1.25rem 1.15rem;
+    color: var(--text-2);
+  }
+
+  .still {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    margin-top: 2.5rem;
+  }
+
+  .still :global(svg) {
+    color: var(--gold-600);
+  }
+
+  .still p {
+    margin: 0.2rem 0 0;
+  }
+</style>

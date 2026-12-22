@@ -1,0 +1,86 @@
+---
+import Icon from './Icon.astro';
+---
+
+<dialog class="lightbox" data-lightbox aria-label="Image preview">
+  <button class="btn btn-icon lightbox-close" type="button" data-lightbox-close aria-label="Close preview">
+    <Icon name="x" />
+  </button>
+  <figure>
+    <img data-lightbox-img alt="" />
+    <figcaption data-lightbox-caption></figcaption>
+  </figure>
+</dialog>
+
+<style>
+  .lightbox {
+    max-width: min(1200px, 94vw);
+    max-height: 92vh;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    overflow: visible;
+  }
+
+  .lightbox::backdrop {
+    background: rgb(1 12 26 / 0.88);
+    backdrop-filter: blur(4px);
+  }
+
+  .lightbox[open] {
+    animation: zoom 0.2s ease-out;
+  }
+
+  @keyframes zoom {
+    from {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+  }
+
+  figure {
+    margin: 0;
+  }
+
+  img {
+    max-width: min(1200px, 94vw);
+    max-height: 84vh;
+    border-radius: 12px;
+    background: #fff;
+    margin: auto;
+    cursor: zoom-out;
+  }
+
+  figcaption {
+    text-align: center;
+    color: rgb(255 255 255 / 0.85);
+    margin-top: 0.75rem;
+    font-size: 0.92rem;
+  }
+
+  .lightbox-close {
+    position: fixed;
+    top: 1rem;
+    right: 1rem;
+    --btn-bg: rgb(255 255 255 / 0.12);
+    --btn-fg: #fff;
+    --btn-border: rgb(255 255 255 / 0.2);
+  }
+</style>
+
+<script>
+  const box = document.querySelector<HTMLDialogElement>('[data-lightbox]')!;
+  const img = box.querySelector<HTMLImageElement>('[data-lightbox-img]')!;
+  const caption = box.querySelector<HTMLElement>('[data-lightbox-caption]')!;
+
+  document.addEventListener('click', (e) => {
+    const target = (e.target as HTMLElement).closest<HTMLImageElement>('.prose img, img[data-zoomable]');
+    if (!target || target.closest('a')) return;
+    img.src = target.currentSrc || target.src;
+    img.alt = target.alt;
+    caption.textContent = target.alt;
+    box.showModal();
+  });
+
+  box.addEventListener('click', () => box.close());
+</script>

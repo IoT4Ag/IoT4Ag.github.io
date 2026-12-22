@@ -1,0 +1,108 @@
+---
+title: Temperature Converter & Password Evaluator
+number: '3'
+order: 3
+summary: Level up your logic with two classic programs. One converts between Fahrenheit and Celsius, the other locks out a user after three wrong passwords.
+track: Foundations
+duration: ~2.5 hours
+level: Beginner
+skills: [Functions, Float printing, Boolean comparison, Counting loops, Break]
+goals:
+  - Write functions that take user input and return results
+  - Print decimal (floating-point) values in the terminal
+  - Compare values with Boolean logic
+  - Count attempts and break out of a loop early
+materials:
+  - BlocklyProp Solo
+  - Propeller Activity Board WX
+  - Parallax USB programming cable
+quiz:
+  - q: What is 212 °F in Celsius?
+    options: ['100 °C', '180 °C', '117.8 °C', '0 °C']
+    answer: 0
+    explain: (212 − 32) × 5/9 = 180 × 5/9 = 100 °C, the boiling point of water.
+  - q: Why is `(temp_F − 32) × 5/9` different from `temp_F − 32 × 5/9`?
+    options: ['It isn’t; they are equal', 'Without parentheses, multiplication happens before subtraction', 'BlocklyProp ignores parentheses', 'Only the second one works with integers']
+    answer: 1
+    explain: Order of operations! Always group the subtraction in parentheses (or nested blocks).
+  - q: In the password evaluator, what should happen when the user enters the correct password on the first try?
+    options: ['Keep looping until 3 attempts are used', 'Break out of the loop immediately', 'Lock the account', 'Reset the attempt counter to 3']
+    answer: 1
+    explain: There is no need for another attempt, so exit the loop as soon as the password matches.
+---
+
+## Assignment 1: Temperature converter
+
+Create a script that:
+
+1. Gets a number from the user (a temperature value),
+2. Gets the unit of that temperature: `F` for Fahrenheit or `C` for Celsius, and
+3. Converts the value to the other unit and prints it in the terminal.
+
+Save it as `Lab3_YourInitials_temp_converter` (e.g. `Lab3_AM_temp_converter`).
+
+<TempConverter />
+
+### Program structure
+
+- **Main block**
+  - Start with a new line (*terminal new line*) and a prompt (*terminal print text*).
+  - A continuous loop (*repeat forever*) that asks for a number (*terminal receive*) and a unit (F or C).
+  - A call to your conversion function.
+  - A 3-second pause (*pause (ms)*).
+- **Your function**
+  - Converts the temperature depending on the unit the user entered (an *if…else* works well).
+  - Prints the result, e.g. *"72 degrees F is about 22.22 C."*
+
+### Hints
+
+- To convert F to C: **`Temp_in_C = (temp_in_F − 32) × 5/9`**. Can you derive the equation for C to F?
+- Use parentheses (nested blocks) so calculations happen in the right order.
+- BlocklyProp uses integers. Use **terminal print** with the **float** option to show decimals; you can choose the number of digits before and after the decimal point.
+- Watch this short example: [Temperature conversion in BlocklyProp ↗](https://youtu.be/iIXOUj8WMWo)
+
+![Float print example](../../assets/images/learning-modules/Lab_3/image1.png)
+
+![Temperature conversion example in Blockly](../../assets/images/learning-modules/Lab_3/image3.png)
+
+## Assignment 2: Password evaluator
+
+Create a script that:
+
+- Defines a password (e.g. `IoT4Ag!`),
+- Prompts the user to enter the password,
+- Prints *"the password is correct"* if it matches,
+- Otherwise prints *"the password is incorrect"* and gives the user another chance,
+- After **three** incorrect attempts, prints that the account is locked and allows no more tries.
+
+Save it as `Lab3_YourInitials_pass` (e.g. `Lab3_AM_pass`).
+
+<PasswordSim />
+
+### Program structure
+
+- **Main block:** set the password (e.g. `my_pass = "IoT4Ag!"`), call your evaluator function, and add comments as needed.
+- **Your function:** prompts for a password, compares it to the stored password and prints an appropriate message.
+
+### Hints
+
+<Callout type="tip">
+- Do the evaluation inside a **repeat 3 times** loop.
+- If the password is correct, **break** out of the loop because no more attempts are needed.
+- Keep track of attempts with a counter that starts at `0` *before* the loop and increments by one on each try. When it reaches the threshold (3), print a lock message and stop.
+</Callout>
+
+<Callout type="deliverable">
+Both programs saved as `.svg` files:
+- `Lab3_YourInitials_temp_converter.svg`
+- `Lab3_YourInitials_pass.svg`
+</Callout>
+
+## Useful resources
+
+- [Propeller BlocklyProp Block Reference ↗](https://learn.parallax.com/support/reference/propeller-blocklyprop-block-reference)
+- [Variable Blocks ↗](https://learn.parallax.com/tutorials/language/blocklyprop/simple-blocklyprop-programs-propeller-boards/variable-blocks)
+- [Values and Math Blocks ↗](https://learn.parallax.com/tutorials/language/blocklyprop/simple-blocklyprop-programs-propeller-boards/values-and-math-blocks)
+- [Making Decisions ↗](https://learn.parallax.com/tutorials/language/blocklyprop/simple-blocklyprop-programs-propeller-boards/making-decisions)
+- [Blocks that Repeat ↗](https://learn.parallax.com/tutorials/language/blocklyprop/simple-blocklyprop-programs-propeller-boards/blocks-repeat)
+- [Functions ↗](https://learn.parallax.com/support/reference/propeller-blocklyprop-block-reference/functions)

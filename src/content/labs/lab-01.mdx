@@ -1,0 +1,115 @@
+---
+title: Getting Started with BlocklyProp Solo
+number: '1'
+order: 1
+summary: Install the tools, connect the Propeller Activity Board to your computer and run your very first program.
+track: Foundations
+duration: ~1.5 hours
+level: Beginner
+skills: [BlocklyProp Solo, USB drivers, Serial terminal, Comments]
+goals:
+  - Connect the Parallax Activity Board to a computer
+  - Create a simple script in Blockly
+  - Run your program and save your project
+materials:
+  - BlocklyProp Solo (free, browser-based)
+  - Propeller Activity Board WX
+  - Parallax USB programming cable
+quiz:
+  - q: Where is a program stored if you want it to keep running after the board is powered off and on again?
+    options: ['RAM', 'EEPROM', 'The serial terminal', 'The USB cable']
+    answer: 1
+    explain: Loading to RAM is fast but temporary. Loading to EEPROM keeps the program on the board after a reset or power cycle.
+  - q: What happens to a comment block when your program runs?
+    options: ['It is printed in the terminal', 'It slows the program down', 'Nothing. Comments are notes for humans and are not executed', 'It turns on an LED']
+    answer: 2
+    explain: Comments annotate code for you and your collaborators; the microcontroller ignores them.
+  - q: The board is plugged in but no COM port appears. What should you try first?
+    options: ['Buy a new board', 'Install the Parallax FTDI USB driver', 'Rename the project', 'Turn the power switch to 2']
+    answer: 1
+    explain: The FTDI USB serial driver lets your operating system talk to the board. It is included with the BlocklyProp Launcher installer.
+---
+
+## Overview
+
+BlocklyProp Solo is a free, visual programming environment for Parallax Propeller boards. Instead of typing code, you snap blocks together, which makes it perfect for learning programming logic without worrying about syntax. In this lab you will install the **BlocklyProp Launcher**, connect your board and print your first messages to the serial terminal.
+
+Parallax provides an excellent step-by-step tutorial. Keep it open alongside this page:
+[Getting Started with BlocklyProp Solo ↗](https://learn.parallax.com/courses/getting-started-with-blocklyprop-solo/lessons/blocklyprop-launcher/)
+
+The tutorial has three steps listed in its top-left menu. Start with **BlocklyProp Launcher**, then continue to **Connect and Program** using either the menu or the links at the bottom of each page.
+
+![Menu on the top-left side of the Parallax tutorial](../../assets/images/learning-modules/Lab_1/image1.png)
+
+![Next/previous navigation at the bottom of the tutorial page](../../assets/images/learning-modules/Lab_1/image2.png)
+
+## Step-by-step setup
+
+<Steps>
+
+1. **Install the BlocklyProp Launcher.** Download the installer for your operating system and accept the default installation, *including the FTDI USB drivers*.
+2. **Create a project.** Give it a descriptive name that includes your initials, for example `Lab1_AM_installingBlocklyprop`.
+3. **Connect and program.** Plug in the USB cable, then choose the COM (communication) port your Propeller board is connected to from the port dropdown.
+   ![Selecting the COM port in BlocklyProp Solo](../../assets/images/learning-modules/Lab_1/image3.jpeg)
+4. **Save your project.** Projects are saved as `*.svg` files. Each save adds a number to the end of the filename unless you overwrite the previous version.
+
+</Steps>
+
+<Callout type="concept" title="RAM vs. EEPROM">
+**Load to RAM** is quick and great while testing, but the program disappears when the board resets or loses power. **Load to EEPROM** writes the program to permanent memory so it runs again every time the board starts up.
+</Callout>
+
+## Your first program
+
+Build a block program that prints the following, each on a new line in the terminal:
+
+1. Add a comment as the first block: `My first program` (or your name).
+2. Add a second comment: `Lab 1`.
+3. Print `Hello!`
+4. Print a blank line to leave some space.
+5. Print your name, e.g. *"My name is Ali Moghimi"*.
+6. Print a fun statement, e.g. *"I love ice cream!"*
+
+<Callout type="note">
+Comments are **not** printed in the terminal. They annotate your code so it's easier for you (and anyone you share it with) to understand later.
+</Callout>
+
+To add a comment, open **Control → add comment** in the left menu:
+
+![Adding a comment block](../../assets/images/learning-modules/Lab_1/image5.png)
+
+To print text, open **Communicate → Terminal → Terminal print text**:
+
+![Terminal print text block](../../assets/images/learning-modules/Lab_1/image6.png)
+
+<Callout type="deliverable">
+- A screenshot showing your code **and** the terminal output. Make sure the project name with your initials is visible, like the example below.
+- Your saved project file (`.svg`).
+
+![Example screenshot of code and terminal output](../../assets/images/learning-modules/Lab_1/image4.png)
+</Callout>
+
+## Troubleshooting
+
+### The board isn't detected over USB
+
+- Make sure you accepted the default installation **with FTDI drivers** when installing the BlocklyProp Launcher.
+- If the board still doesn't appear, install the Parallax FTDI USB drivers manually:
+  - [Parallax FTDI USB Drivers for Windows ↗](https://www.parallax.com/package/parallax-ftdi-usb-drivers-for-windows/)
+  - [Mac FTDI USB Driver ↗](https://www.parallax.com/package/mac-ftdi-usb-driver/)
+
+<Callout type="concept" title="What is an FTDI USB driver?">
+It is the software that lets your operating system communicate with USB serial devices, such as the chip on your Activity Board that converts USB into serial data for the Propeller.
+</Callout>
+
+### Still not working on Windows?
+
+Turning off **Memory integrity** can help with some driver installs:
+
+1. Open **Start → Settings → Update & Security → Windows Security → Device Security**.
+2. Under **Core isolation**, select **Core isolation details**.
+3. Turn **Memory integrity** off, then restart your computer.
+
+<Callout type="warning">
+Memory integrity is a security feature. Only turn it off if the driver truly won't install, and consider turning it back on when you no longer need the board connection.
+</Callout>

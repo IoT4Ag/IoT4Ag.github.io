@@ -1,0 +1,236 @@
+---
+title: Building an IoT Dashboard
+number: '9'
+order: 10
+summary: From terminal to web. Log temperature and humidity once per second, build an offline HTML dashboard with AI help, then serve a live dashboard over Wi-Fi.
+track: Data
+duration: ~3.5 hours
+level: Advanced
+skills: [DHT22, CSV logging, HTML dashboards, AI-assisted coding, WX Wi-Fi module, SimpleIDE]
+goals:
+  - Log readings once per second in CSV format to the terminal
+  - Capture the same records on an SD card and retrieve the file
+  - Generate an HTML dashboard that visualizes your CSV offline
+  - Publish a live dashboard over Wi-Fi with the WX module
+materials:
+  - BlocklyProp Solo and SimpleIDE
+  - Propeller Activity Board WX + USB cable
+  - DHT22 temperature & humidity sensor (pin 14)
+  - WX Wi-Fi module (ESP8266)
+  - microSD card + card reader
+  - A plain-text editor (e.g. Notepad)
+quiz:
+  - q: Which line is valid CSV for one reading?
+    options: ['iteration=3 temperature=71.2', '3,71.2,46.8', '3; 71.2 °F; 46.8 %', '[3, 71.2, 46.8]']
+    answer: 1
+    explain: CSV (comma-separated values) separates fields with commas, one record per line, matching the header iteration,temperature,humidity.
+  - q: How do you put the WX module into its setup (access point) mode?
+    options: ['Hold the reset button for 10 s', 'Press the RST button four times quickly', 'Unplug the SD card', 'Set the power switch to 0']
+    answer: 1
+  - q: Why add a 1000 ms pause in the logging loop?
+    options: ['The SD card needs to cool down', 'So readings are taken exactly one second apart', 'BlocklyProp requires a pause', 'To save the file']
+    answer: 1
+---
+
+## The DHT22 sensor
+
+The **DHT22** (also sold as AM2302) reports ambient **temperature** (−40 to 80 °C, ±0.5 °C) and **relative humidity** (0–100 %, ±2 %). A built-in 12-bit ADC and calibrated signal processor stream accurate readings over a single data wire, which makes it perfect for microcontroller projects.
+
+<Steps>
+
+1. **Find the Temp/RH socket.** On the Activity Board WX it's silkscreened **TEMP RH** and mapped to **I/O pin 14**.
+2. **Plug in the sensor.** Slide the sensor cable connector straight onto the header.
+
+</Steps>
+
+![Built-in microSD card reader](../../assets/images/learning-modules/Lab_9/image1.png)
+
+![DHT22 connected to the Activity Board WX](../../assets/images/learning-modules/Lab_9/image2.png)
+
+## Part 1: Logging data with Blockly
+
+### Setup and user input
+
+- Ask *"How many measurements would you like to take?"* with a *Terminal print text* block.
+- Capture the answer with *Terminal receive number* into a variable such as `totalSamples`.
+
+### Create the CSV file
+
+- Use **SD file open** to open (or create) `data.csv` in read-write mode.
+- Write one header line: `iteration,temperature,humidity`.
+- Print the same header to the terminal so the user sees the column labels.
+
+### Main measurement loop
+
+Use a **repeat … times** loop that runs `totalSamples` times. Inside it, in this order:
+
+<Steps>
+
+1. **Read:** use the *Temp & Humidity read PIN 14* block twice, once for temperature (°F) and once for RH (%).
+2. **Format as CSV:** build a string of iteration, comma, temperature, comma, humidity.
+3. **Show it:** *Terminal print* the line, then a new line.
+4. **Save it:** *SD file write* the same line to `data.csv`, then a new line.
+5. **Count:** add 1 to your iteration variable.
+6. **Wait:** *pause (ms) 1000* so readings are exactly one second apart.
+
+</Steps>
+
+### Wrap-up
+
+- After the loop, **SD file close** to make sure all data is written.
+- Print a friendly message such as *"Logging complete. File saved to SD card."*
+
+![Terminal transcript showing logged data](../../assets/images/learning-modules/Lab_9/image3.png)
+
+![CSV file contents opened in Excel](../../assets/images/learning-modules/Lab_9/image4.png)
+
+### SD card blocks
+
+![SD file open block](../../assets/images/learning-modules/Lab_9/image5.png)
+
+![Create string block](../../assets/images/learning-modules/Lab_9/image6.png)
+
+![Write data block](../../assets/images/learning-modules/Lab_9/image7.png)
+
+![Newline block](../../assets/images/learning-modules/Lab_9/image8.png)
+
+![Close file block](../../assets/images/learning-modules/Lab_9/image9.png)
+
+## Part 2: An offline dashboard with AI
+
+Now that your measurements are in `data.csv`, generate a self-contained HTML dashboard with an AI assistant such as ChatGPT. Give it everything it needs to know about your data and the features you want. Here's a well-structured prompt:
+
+```text
+You are a frontend engineer. Write a single, self-contained HTML file
+(no external JS/CSS files except Chart.js from a CDN) that fulfils all
+requirements below. Return only the code block, no explanations.
+
+Requirements:
+- The user drags-and-drops OR selects a CSV file with header:
+  Iteration, Temperature, Humidity
+- Show two stylish cards with the latest Temperature (°F) and
+  Humidity (%), with subtle animations
+- Plot two line charts with Chart.js 4.x:
+  Temperature vs Iteration, Humidity vs Iteration
+- Show a summary grid with Max / Min / Avg values
+- Show a table of readings (first 50 + last 50 if > 100 rows)
+- Use a UC Davis palette: primary #022851, secondary #FFBF00,
+  accent #8FA8C5
+- Responsive layout with rounded cards and soft shadows
+```
+
+<DashboardDemo />
+
+### Save and run your dashboard
+
+<Steps>
+
+1. Open a plain-text editor (e.g. Notepad).
+2. Paste the generated HTML into a new file.
+3. Save it with a `.html` extension. Choose **All Files** in the save dialog.
+4. Name it something like `IoT_Offline_Dashboard.html`.
+5. Double-click the file to open it in your browser.
+6. Drag and drop your `data.csv` onto the page.
+
+</Steps>
+
+![Saving the HTML file](../../assets/images/learning-modules/Lab_9/image10.png)
+
+![Offline dashboard example](../../assets/images/learning-modules/Lab_9/image11.png)
+
+![Offline dashboard example, continued](../../assets/images/learning-modules/Lab_9/image12.png)
+
+## Part 3: A live online dashboard
+
+### Update the SimpleIDE workspace
+
+SimpleIDE doesn't include the DHT22 library by default. Install the updated **Learn** folder:
+
+<Steps>
+
+1. Download the workspace archive from [parallax.com/package/propeller-c-learn-folder ↗](https://www.parallax.com/package/propeller-c-learn-folder/).
+2. Save the `Learn-Folder-Updated-….zipside` file to your computer.
+3. In SimpleIDE choose **Tools → Update Workspace…**
+4. Select the `.zipside` file and click **Open**.
+5. Restart SimpleIDE so the new libraries are available.
+
+</Steps>
+
+![Download the zipside file](../../assets/images/learning-modules/Lab_9/image13.png)
+
+![Update workspace menu](../../assets/images/learning-modules/Lab_9/image14.png)
+
+![Select the zipside file](../../assets/images/learning-modules/Lab_9/image15.png)
+
+### Hardware setup
+
+- Move the PCB jumper so it connects **3.3 V → SEL** (this powers the WX module).
+- Plug the **WX Wi-Fi module** into its header on the Activity Board.
+- Insert the DHT22 into the **TEMP/RH socket (pin 14)**.
+- Double-check module orientation and jumper position.
+
+![Hardware configuration](../../assets/images/learning-modules/Lab_9/image16.png)
+
+### Configure the WX Wi-Fi module
+
+<Steps>
+
+1. Download the firmware from [parallax.com/package/parallax-wx-downloads ↗](https://www.parallax.com/package/parallax-wx-downloads/) (`Parallax_WiFi_Firmware_ESP8266_v1.4.zip`).
+2. Press the **RST** button **four times** in quick succession.
+3. Connect your computer to the `wx-xxxxx` network that appears.
+4. The Parallax configuration page should load. If not, browse to `http://192.168.4.1`.
+5. **Update firmware:** open the *Firmware* tab, select `httpd.ota`, click **Update**.
+6. **Join your network:** switch to **STA + AP** mode, select your Wi-Fi network and enter its password.
+
+</Steps>
+
+![Download firmware](../../assets/images/learning-modules/Lab_9/image17.png)
+
+![WX module network name](../../assets/images/learning-modules/Lab_9/image18.png)
+
+![Parallax configuration portal](../../assets/images/learning-modules/Lab_9/image19.png)
+
+![Firmware upload](../../assets/images/learning-modules/Lab_9/image20.png)
+
+![Joining a network, step 1](../../assets/images/learning-modules/Lab_9/image21.png)
+
+![Joining a network, step 2](../../assets/images/learning-modules/Lab_9/image22.png)
+
+### Launch the online dashboard
+
+<Steps>
+
+1. Get the dashboard template `mypage.html` from your instructor (or write your own).
+2. In the Parallax web UI, open the **Files** tab and upload `mypage.html`.
+3. Preview it at `http://192.168.4.1/files/mypage.html`.
+4. In SimpleIDE, change the COM port to the `wx-xxxxx` port.
+5. Click **Run with Terminal**.
+6. Go back to the dashboard and click **Start** for live updates.
+
+</Steps>
+
+![Upload the HTML file](../../assets/images/learning-modules/Lab_9/image23.png)
+
+![Dashboard template](../../assets/images/learning-modules/Lab_9/image24.png)
+
+![Dashboard template, continued](../../assets/images/learning-modules/Lab_9/image25.png)
+
+![Select the WX serial port](../../assets/images/learning-modules/Lab_9/image26.png)
+
+![SimpleIDE running the code](../../assets/images/learning-modules/Lab_9/image27.png)
+
+![Live dashboard](../../assets/images/learning-modules/Lab_9/image28.png)
+
+![Live dashboard, continued](../../assets/images/learning-modules/Lab_9/image29.png)
+
+<Callout type="deliverable">
+**Offline version**
+1. Your Blockly program (`.svg`) that prints iteration, temperature and humidity and logs them to the SD card.
+2. Your `data.csv` with one reading per second.
+3. Your offline dashboard HTML file.
+4. Screenshots of different parts of your offline dashboard.
+
+**Online version (stretch goal)**
+1. A screenshot of the WX module connected to your network or phone hotspot, showing its IP address.
+2. A screenshot of the live dashboard continuously logging data.
+</Callout>

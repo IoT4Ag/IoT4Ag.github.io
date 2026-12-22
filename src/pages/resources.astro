@@ -1,0 +1,226 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import { url } from '../lib/site';
+
+type Res = { icon: string; title: string; text: string; href: string; tag?: string };
+
+const groups: { title: string; icon: string; items: Res[] }[] = [
+  {
+    title: 'Software & setup',
+    icon: 'download',
+    items: [
+      { icon: 'blocks', title: 'BlocklyProp Solo', text: 'The browser-based visual programming environment used in every lab.', href: 'https://solo.parallax.com/', tag: 'Start here' },
+      { icon: 'monitor-down', title: 'BlocklyProp Launcher', text: 'Small helper app that lets the browser talk to your board over USB.', href: 'https://solo.parallax.com/' },
+      { icon: 'code', title: 'SimpleIDE', text: 'Text-based C programming for the Propeller, when you outgrow blocks.', href: 'https://learn.parallax.com/tutorials/language/propeller-c/propeller-c-set-simpleide' },
+      { icon: 'usb', title: 'FTDI USB drivers', text: 'Needed on some Windows machines for the board to show up as a COM port.', href: 'https://ftdichip.com/drivers/vcp-drivers/' },
+      { icon: 'wifi', title: 'Wi-Fi module firmware', text: 'Latest firmware and example files for the Parallax WX module.', href: 'https://www.parallax.com/downloads/parallax-wi-fi-module-firmware-and-example-files' },
+    ],
+  },
+  {
+    title: 'Learn more',
+    icon: 'graduation-cap',
+    items: [
+      { icon: 'book-open', title: 'Parallax Learn', text: 'Hundreds of free tutorials for Propeller, sensors and robotics.', href: 'https://learn.parallax.com/' },
+      { icon: 'puzzle', title: 'BlocklyProp tutorials', text: 'Official step-by-step guides for every block category.', href: 'https://learn.parallax.com/tutorials/language/blocklyprop' },
+      { icon: 'cpu', title: 'Activity Board WX guide', text: 'Reference for the board: power, pins, A/D, servo headers and more.', href: 'https://learn.parallax.com/support/reference/using-propeller-activity-board' },
+      { icon: 'volume-2', title: 'Sound library (WAV)', text: 'Free sound effects for the audio lab. Convert to 8-bit mono WAV.', href: 'https://learn.parallax.com/tutorials/language/blocklyprop/simple-blocklyprop-programs-propeller-boards/play-wav-files' },
+      { icon: 'bot', title: 'ActivityBot tutorials', text: 'Take your skills further by building a small robot.', href: 'http://learn.parallax.com/tutorials/activitybot' },
+    ],
+  },
+  {
+    title: 'Course materials',
+    icon: 'folder-git-2',
+    items: [
+      { icon: 'github', title: 'Course repository', text: 'Source of this website and all lab content. Issues and pull requests welcome.', href: 'https://github.com/UCDavis-AgTech-Lab/IoT4Ag' },
+      { icon: 'folder-open', title: 'Lab files & examples', text: 'Example programs, data templates and supplementary materials.', href: 'https://github.com/MohammadrezaNarimaniUCDavis/TAE30-IoT-Lab-Materials' },
+    ],
+  },
+];
+
+const troubleshooting = [
+  { q: 'The board does not show up in BlocklyProp', a: 'Make sure BlocklyProp Launcher is running, try another USB cable (some are charge-only), and install the FTDI driver if you are on Windows.' },
+  { q: 'Sensor reads 0 or a constant value', a: 'Check the pin number in your blocks matches the socket, confirm the power switch is on 1 or 2, and reseat the connector.' },
+  { q: 'Servo or pump does nothing', a: 'Motors need the power switch on position 2 and an external adapter. Check the servo header jumper and relay wiring.' },
+  { q: 'Program loaded but nothing in the terminal', a: 'Open the terminal before (or right after) loading, and make sure your loop includes a print block and a short pause.' },
+];
+---
+
+<BaseLayout title="Resources" description="Software downloads, tutorials, references and troubleshooting tips for the IoT4Ag labs.">
+  <section class="page-hero">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href={url('/')}>Home</a>
+        <Icon name="chevron-right" size={14} />
+        <span>Resources</span>
+      </nav>
+      <span class="eyebrow"><Icon name="library" size={16} /> Toolbox</span>
+      <h1>Resources</h1>
+      <p class="lead">Everything you need to install, reference and explore, plus fixes for the most common hiccups.</p>
+    </div>
+  </section>
+
+  {
+    groups.map((g) => (
+      <section class="section-tight">
+        <div class="container">
+          <h2 class="group-title">
+            <Icon name={g.icon} size={22} /> {g.title}
+          </h2>
+          <div class="res-grid">
+            {g.items.map((r) => (
+              <a class="res card-hover" href={r.href} target="_blank" rel="noopener">
+                <span class="icon-tile">
+                  <Icon name={r.icon} size={22} />
+                </span>
+                <div>
+                  <h3>
+                    {r.title} {r.tag && <span class="tag">{r.tag}</span>}
+                  </h3>
+                  <p>{r.text}</p>
+                </div>
+                <Icon name="arrow-up-right" size={18} class="res-arrow" />
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
+    ))
+  }
+
+  <section class="section-tight">
+    <div class="container">
+      <h2 class="group-title"><Icon name="life-buoy" size={22} /> Troubleshooting</h2>
+      <div class="trouble">
+        {
+          troubleshooting.map((t) => (
+            <details class="tq">
+              <summary>
+                {t.q}
+                <Icon name="chevron-down" size={18} />
+              </summary>
+              <p>{t.a}</p>
+            </details>
+          ))
+        }
+      </div>
+      <p class="muted more">More answers in the <a href={url('/faq')}>FAQ</a>.</p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .group-title {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 1.4rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .group-title :global(svg) {
+    color: var(--gold-600);
+  }
+
+  .res-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+    gap: 1rem;
+  }
+
+  .res {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 1.2rem;
+    border-radius: var(--radius);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    text-decoration: none;
+    position: relative;
+  }
+
+  .res h3 {
+    font-size: 1.02rem;
+    margin: 0.1rem 0 0.3rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .res p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+
+  .res :global(.res-arrow) {
+    margin-left: auto;
+    color: var(--muted);
+    flex-shrink: 0;
+    transition: transform 0.2s, color 0.2s;
+  }
+
+  .res:hover :global(.res-arrow) {
+    color: var(--gold-600);
+    transform: translate(2px, -2px);
+  }
+
+  .tag {
+    font: 700 0.65rem var(--font-sans);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 0.18rem 0.5rem;
+    border-radius: 999px;
+    background: var(--gold-500);
+    color: var(--navy-950);
+  }
+
+  .trouble {
+    display: grid;
+    gap: 0.6rem;
+    max-width: 860px;
+  }
+
+  .tq {
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--surface);
+  }
+
+  .tq summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 1.2rem;
+    cursor: pointer;
+    font-weight: 600;
+    list-style: none;
+  }
+
+  .tq summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .tq summary :global(svg) {
+    transition: transform 0.2s;
+    color: var(--muted);
+  }
+
+  .tq[open] summary :global(svg) {
+    transform: rotate(180deg);
+  }
+
+  .tq p {
+    margin: 0;
+    padding: 0 1.2rem 1.1rem;
+    color: var(--text-2);
+  }
+
+  .more {
+    margin-top: 1.25rem;
+  }
+</style>

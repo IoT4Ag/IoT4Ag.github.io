@@ -1,0 +1,58 @@
+---
+/** Wrap an ordered Markdown list to render it as a numbered vertical timeline. */
+---
+
+<div class="steps">
+  <slot />
+</div>
+
+<style>
+  .steps :global(> ol) {
+    list-style: none;
+    counter-reset: step;
+    padding-left: 0;
+    margin: 1.25rem 0 1.5rem;
+  }
+
+  .steps :global(> ol > li) {
+    counter-increment: step;
+    position: relative;
+    padding: 0 0 1.4rem 3.2rem;
+    margin: 0;
+  }
+
+  .steps :global(> ol > li::before) {
+    content: counter(step);
+    position: absolute;
+    left: 0;
+    top: -0.1rem;
+    width: 2.1rem;
+    height: 2.1rem;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--navy-900);
+    color: var(--gold-400);
+    font: 700 0.9rem var(--font-display);
+    box-shadow: 0 0 0 4px var(--bg);
+    z-index: 1;
+  }
+
+  .steps :global(> ol > li::after) {
+    content: '';
+    position: absolute;
+    left: calc(1.05rem - 1px);
+    top: 2rem;
+    bottom: 0;
+    width: 2px;
+    background: var(--border-strong);
+  }
+
+  .steps :global(> ol > li:last-child::after) {
+    display: none;
+  }
+
+  .steps :global(> ol > li:last-child) {
+    padding-bottom: 0.25rem;
+  }
+</style>

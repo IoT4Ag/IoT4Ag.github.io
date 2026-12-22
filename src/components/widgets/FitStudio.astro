@@ -1,0 +1,492 @@
+---
+import Icon from '../Icon.astro';
+
+interface Props {
+  mode: 'accuracy' | 'calibration';
+  id?: string;
+}
+
+const { mode, id } = Astro.props;
+const isAcc = mode === 'accuracy';
+---
+
+<section class="widget fit" data-fit={mode} id={id}>
+  <header class="widget-head">
+    <h3 class="widget-title">
+      <Icon name="chart-line" />
+      {isAcc ? 'Accuracy explorer: actual vs. measured' : 'Calibration studio: find the characteristic curve'}
+    </h3>
+    <span class="widget-badge">Interactive</span>
+  </header>
+  <div class="widget-body fit-body">
+    <div class="fit-left">
+      {
+        isAcc && (
+          <div class="fit-tabs" role="tablist" aria-label="Sensor">
+            <button type="button" role="tab" class="fit-tab active" data-series="ping" aria-selected="true">
+              Laser ping
+            </button>
+            <button type="button" role="tab" class="fit-tab" data-series="ultra" aria-selected="false">
+              Ultrasonic
+            </button>
+          </div>
+        )
+      }
+      <svg class="fit-plot" viewBox="0 0 360 260" role="img" aria-label="Scatter plot with fitted line" data-fit-plot></svg>
+      <div class="fit-legend">
+        <span><i class="dot"></i> data</span>
+        <span><i class="line fit-l"></i> linear fit</span>
+        {isAcc ? <span><i class="line ideal-l" /> ideal (y = x)</span> : <span><i class="line two-l" /> two-point model</span>}
+      </div>
+    </div>
+
+    <div class="fit-right">
+      <div class="fit-stats" data-fit-stats></div>
+      <details class="fit-data" open>
+        <summary><Icon name="database" size={16} /> Data table <span class="muted">(edit any value)</span></summary>
+        <div class="fit-table-wrap">
+          <table class="fit-table" data-fit-table></table>
+        </div>
+        <div class="fit-actions">
+          <button class="btn btn-sm" type="button" data-fit-random><Icon name="sparkles" size={15} /> New sample data</button>
+          <button class="btn btn-sm" type="button" data-fit-csv><Icon name="download" size={15} /> Download CSV</button>
+        </div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<style>
+  .fit-body {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 1.5rem;
+  }
+
+  .fit-tabs {
+    display: inline-flex;
+    padding: 4px;
+    border-radius: 12px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    margin-bottom: 0.75rem;
+  }
+
+  .fit-tab {
+    border: 0;
+    background: transparent;
+    color: var(--text-2);
+    font: 600 0.85rem var(--font-sans);
+    padding: 0.45rem 0.9rem;
+    border-radius: 9px;
+    cursor: pointer;
+  }
+
+  .fit-tab.active {
+    background: var(--navy-900);
+    color: var(--gold-400);
+  }
+
+  .fit-plot {
+    width: 100%;
+    height: auto;
+    background: var(--surface-2);
+    border-radius: 12px;
+    border: 1px solid var(--border);
+  }
+
+  .fit-plot :global(.grid) {
+    stroke: var(--border);
+    stroke-width: 1;
+  }
+
+  .fit-plot :global(.axis-label),
+  .fit-plot :global(.tick) {
+    fill: var(--muted);
+    font: 10px var(--font-sans);
+  }
+
+  .fit-plot :global(.axis-label) {
+    font-weight: 600;
+    font-size: 11px;
+  }
+
+  .fit-plot :global(.pt) {
+    fill: var(--navy-700);
+    stroke: #fff;
+    stroke-width: 1.5;
+    transition: r 0.15s;
+  }
+
+  :global(:root[data-theme='dark']) .fit-plot :global(.pt) {
+    fill: var(--gold-400);
+    stroke: var(--navy-950);
+  }
+
+  .fit-plot :global(.pt:hover) {
+    r: 7;
+  }
+
+  .fit-plot :global(.fit-line) {
+    stroke: var(--gold-600);
+    stroke-width: 2.5;
+  }
+
+  .fit-plot :global(.ideal-line) {
+    stroke: var(--ok);
+    stroke-width: 1.5;
+    stroke-dasharray: 5 4;
+  }
+
+  .fit-plot :global(.two-line) {
+    stroke: var(--track-data);
+    stroke-width: 1.8;
+    stroke-dasharray: 6 4;
+  }
+
+  .fit-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-top: 0.6rem;
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+
+  .fit-legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .fit-legend .dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--navy-700);
+  }
+
+  .fit-legend .line {
+    width: 18px;
+    height: 0;
+    border-top: 3px solid var(--gold-600);
+  }
+
+  .fit-legend .ideal-l {
+    border-top: 2px dashed var(--ok);
+  }
+
+  .fit-legend .two-l {
+    border-top: 2px dashed var(--track-data);
+  }
+
+  .fit-right {
+    display: grid;
+    gap: 1rem;
+    align-content: start;
+    min-width: 0;
+  }
+
+  .fit-stats {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.6rem;
+  }
+
+  .fit-stats :global(.stat) {
+    padding: 0.7rem 0.85rem;
+    border-radius: 12px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+  }
+
+  .fit-stats :global(.stat.wide) {
+    grid-column: 1 / -1;
+  }
+
+  .fit-stats :global(.stat span) {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .fit-stats :global(.stat b) {
+    font: 700 1.05rem var(--font-mono);
+  }
+
+  .fit-stats :global(.r2bar) {
+    height: 8px;
+    border-radius: 99px;
+    background: var(--border);
+    margin-top: 0.4rem;
+    overflow: hidden;
+  }
+
+  .fit-stats :global(.r2bar i) {
+    display: block;
+    height: 100%;
+    background: linear-gradient(90deg, var(--bad), var(--warn) 50%, var(--ok));
+    transition: width 0.3s;
+  }
+
+  .fit-stats :global(.verdict) {
+    font-size: 0.86rem;
+    color: var(--text-2);
+    margin: 0.35rem 0 0;
+  }
+
+  .fit-data summary {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 0.92rem;
+  }
+
+  .fit-table-wrap {
+    max-height: 250px;
+    overflow: auto;
+    margin-top: 0.6rem;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+  }
+
+  .fit-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+  }
+
+  .fit-table :global(th) {
+    position: sticky;
+    top: 0;
+    background: var(--navy-900);
+    color: #fff;
+    font-weight: 600;
+    padding: 0.45rem 0.5rem;
+    text-align: left;
+    font-size: 0.78rem;
+  }
+
+  .fit-table :global(td) {
+    padding: 0.2rem 0.3rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .fit-table :global(input) {
+    width: 100%;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text);
+    font: 500 0.85rem var(--font-mono);
+    padding: 0.25rem 0.35rem;
+    border-radius: 6px;
+  }
+
+  .fit-table :global(input:focus) {
+    outline: none;
+    border-color: var(--gold-500);
+    background: var(--bg-elev);
+  }
+
+  .fit-actions {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 0.7rem;
+    flex-wrap: wrap;
+  }
+
+  @media (max-width: 860px) {
+    .fit-body {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<script>
+  type Row = number[];
+
+  interface Fit {
+    slope: number;
+    intercept: number;
+    r2: number;
+  }
+
+  const linfit = (xs: number[], ys: number[]): Fit => {
+    const n = xs.length;
+    const mx = xs.reduce((a, b) => a + b, 0) / n;
+    const my = ys.reduce((a, b) => a + b, 0) / n;
+    let sxy = 0;
+    let sxx = 0;
+    let syy = 0;
+    for (let i = 0; i < n; i++) {
+      sxy += (xs[i] - mx) * (ys[i] - my);
+      sxx += (xs[i] - mx) ** 2;
+      syy += (ys[i] - my) ** 2;
+    }
+    const slope = sxx ? sxy / sxx : 0;
+    const intercept = my - slope * mx;
+    const r2 = sxx && syy ? (sxy * sxy) / (sxx * syy) : 0;
+    return { slope, intercept, r2 };
+  };
+
+  const rmse = (a: number[], b: number[]) => Math.sqrt(a.reduce((s, v, i) => s + (v - b[i]) ** 2, 0) / a.length);
+  const gauss = () => {
+    const u = 1 - Math.random();
+    const v = Math.random();
+    return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+  };
+  const r = (n: number, d = 1) => Math.round(n * 10 ** d) / 10 ** d;
+
+  function sampleAccuracy(): Row[] {
+    return Array.from({ length: 10 }, (_, i) => {
+      const actual = (i + 1) * 10;
+      return [actual, r(actual * 1.01 + 0.4 + gauss() * 1.2), r(actual * 0.94 + 2.5 + gauss() * 4.5 + (actual > 70 ? gauss() * 4 : 0))];
+    });
+  }
+
+  function sampleCalibration(): Row[] {
+    const refs = [0, 150, 320, 480, 650, 820, 1000, 1200, 1400, 1650];
+    return refs.map((ref) => [ref, Math.max(0, Math.round(ref * 0.27 + (ref ? 6 : 0) + gauss() * 9))]);
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-fit]').forEach((root) => {
+    const mode = root.dataset.fit as 'accuracy' | 'calibration';
+    const isAcc = mode === 'accuracy';
+    const plot = root.querySelector<SVGSVGElement>('[data-fit-plot]')!;
+    const stats = root.querySelector<HTMLElement>('[data-fit-stats]')!;
+    const table = root.querySelector<HTMLTableElement>('[data-fit-table]')!;
+    let series: 'ping' | 'ultra' = 'ping';
+    let rows: Row[] = isAcc ? sampleAccuracy() : sampleCalibration();
+
+    const headers = isAcc ? ['actual (cm)', 'ping (cm)', 'ultrasonic (cm)'] : ['reference µmol/(m²s)', 'raw sensor output'];
+
+    const W = 360;
+    const H = 260;
+    const P = { l: 46, r: 14, t: 14, b: 38 };
+
+    function nice(max: number) {
+      const pow = 10 ** Math.floor(Math.log10(max || 1));
+      const steps = [1, 2, 2.5, 5, 10];
+      const step = steps.find((s) => (max / (s * pow)) <= 5)! * pow;
+      return { max: Math.ceil(max / step) * step, step };
+    }
+
+    function buildTable() {
+      table.innerHTML =
+        `<thead><tr>${headers.map((h) => `<th>${h}</th>`).join('')}</tr></thead><tbody>` +
+        rows
+          .map((row, i) => `<tr>${row.map((v, j) => `<td><input type="number" step="any" value="${v}" data-r="${i}" data-c="${j}" aria-label="${headers[j]} row ${i + 1}"></td>`).join('')}</tr>`)
+          .join('') +
+        '</tbody>';
+    }
+
+    function draw() {
+      const xs = rows.map((row) => row[0]);
+      const ys = rows.map((row) => (isAcc ? row[series === 'ping' ? 1 : 2] : row[1]));
+      const fit = linfit(xs, ys);
+      const xa = nice(Math.max(...xs) * 1.05);
+      const ya = nice(Math.max(...ys, isAcc ? xa.max : 0) * 1.05);
+      const X = (v: number) => P.l + (v / xa.max) * (W - P.l - P.r);
+      const Y = (v: number) => H - P.b - (v / ya.max) * (H - P.t - P.b);
+
+      let svg = '';
+      for (let v = 0; v <= xa.max + 1e-9; v += xa.step) {
+        svg += `<line class="grid" x1="${X(v)}" x2="${X(v)}" y1="${P.t}" y2="${H - P.b}"/><text class="tick" x="${X(v)}" y="${H - P.b + 14}" text-anchor="middle">${r(v, 0)}</text>`;
+      }
+      for (let v = 0; v <= ya.max + 1e-9; v += ya.step) {
+        svg += `<line class="grid" x1="${P.l}" x2="${W - P.r}" y1="${Y(v)}" y2="${Y(v)}"/><text class="tick" x="${P.l - 6}" y="${Y(v) + 3}" text-anchor="end">${r(v, 0)}</text>`;
+      }
+      svg += `<text class="axis-label" x="${(W + P.l) / 2}" y="${H - 6}" text-anchor="middle">${isAcc ? 'Actual distance (cm)' : 'Reference PAR µmol/(m²s)'}</text>`;
+      svg += `<text class="axis-label" transform="translate(12 ${(H - P.b) / 2}) rotate(-90)" text-anchor="middle">${isAcc ? 'Measured (cm)' : 'Raw output'}</text>`;
+
+      if (isAcc) {
+        const m = Math.min(xa.max, ya.max);
+        svg += `<line class="ideal-line" x1="${X(0)}" y1="${Y(0)}" x2="${X(m)}" y2="${Y(m)}"/>`;
+      } else {
+        const first = rows[0];
+        const last = rows[rows.length - 1];
+        const s2 = (last[1] - first[1]) / (last[0] - first[0] || 1);
+        svg += `<line class="two-line" x1="${X(0)}" y1="${Y(first[1] - s2 * first[0])}" x2="${X(xa.max)}" y2="${Y(first[1] + s2 * (xa.max - first[0]))}"/>`;
+      }
+      const yAt = (x: number) => fit.slope * x + fit.intercept;
+      svg += `<line class="fit-line" x1="${X(0)}" y1="${Y(yAt(0))}" x2="${X(xa.max)}" y2="${Y(yAt(xa.max))}"/>`;
+      svg += xs.map((x, i) => `<circle class="pt" cx="${X(x)}" cy="${Y(ys[i])}" r="5"><title>(${x}, ${ys[i]})</title></circle>`).join('');
+      plot.innerHTML = `<defs><clipPath id="clip-${mode}"><rect x="${P.l}" y="${P.t}" width="${W - P.l - P.r}" height="${H - P.t - P.b}"/></clipPath></defs><g>${svg}</g>`;
+
+      const sign = fit.intercept >= 0 ? '+' : '−';
+      const eq = `y = ${r(fit.slope, 4)}x ${sign} ${r(Math.abs(fit.intercept), 2)}`;
+      const r2pct = Math.max(0, Math.min(1, fit.r2)) * 100;
+
+      if (isAcc) {
+        const err = rmse(xs, ys);
+        const other = rows.map((row) => row[series === 'ping' ? 2 : 1]);
+        const otherFit = linfit(xs, other);
+        const better = fit.r2 >= otherFit.r2;
+        stats.innerHTML = `
+          <div class="stat wide"><span>Trendline</span><b>${eq}</b></div>
+          <div class="stat"><span>R²</span><b>${fit.r2.toFixed(4)}</b><div class="r2bar"><i style="width:${r2pct}%"></i></div></div>
+          <div class="stat"><span>RMSE vs actual</span><b>${err.toFixed(2)} cm</b></div>
+          <div class="stat wide"><span>Verdict</span><p class="verdict">${series === 'ping' ? 'Laser ping' : 'Ultrasonic'} R² is ${better ? '<strong>higher</strong>' : '<strong>lower</strong>'} than the ${series === 'ping' ? 'ultrasonic' : 'laser ping'} sensor (${otherFit.r2.toFixed(4)}). An R² closer to 1 means the readings follow the true distance more closely.</p></div>`;
+      } else {
+        const first = rows[0];
+        const last = rows[rows.length - 1];
+        const multiPred = ys.map((y) => (y - fit.intercept) / (fit.slope || 1));
+        const scale = (last[0] - first[0]) / (last[1] - first[1] || 1);
+        const twoPred = ys.map((y) => (y - first[1]) * scale + first[0]);
+        const eMulti = rmse(multiPred, xs);
+        const eTwo = rmse(twoPred, xs);
+        const maxRaw = 4095;
+        stats.innerHTML = `
+          <div class="stat wide"><span>Characteristic curve (raw = f(PAR))</span><b>${eq}</b></div>
+          <div class="stat wide"><span>Inverse → calibrated PAR</span><b>PAR = (raw ${fit.intercept >= 0 ? '−' : '+'} ${r(Math.abs(fit.intercept), 2)}) / ${r(fit.slope, 4)}</b></div>
+          <div class="stat"><span>R²</span><b>${fit.r2.toFixed(4)}</b><div class="r2bar"><i style="width:${r2pct}%"></i></div></div>
+          <div class="stat"><span>Sensitivity</span><b>${r(fit.slope, 4)}</b><small class="muted"> raw per µmol/(m²s)</small></div>
+          <div class="stat"><span>RMSE multi-point</span><b>${eMulti.toFixed(1)}</b></div>
+          <div class="stat"><span>RMSE two-point</span><b>${eTwo.toFixed(1)}</b></div>
+          <div class="stat wide"><span>Verdict</span><p class="verdict">Offset (bias) ≈ <strong>${r(fit.intercept, 1)}</strong> raw units. The <strong>${eMulti <= eTwo ? 'multi-point fit' : 'two-point model'}</strong> has the lower RMSE here. With a 12-bit ADC (max ${maxRaw}), the sensor could reach about <strong>${Math.round((maxRaw - fit.intercept) / (fit.slope || 1))}</strong> µmol/(m²s).</p></div>`;
+      }
+    }
+
+    table.addEventListener('input', (e) => {
+      const inp = e.target as HTMLInputElement;
+      const v = Number(inp.value);
+      if (!Number.isFinite(v) || inp.value === '') return;
+      rows[Number(inp.dataset.r)][Number(inp.dataset.c)] = v;
+      draw();
+    });
+
+    root.querySelectorAll<HTMLButtonElement>('[data-series]').forEach((tab) =>
+      tab.addEventListener('click', () => {
+        series = tab.dataset.series as 'ping' | 'ultra';
+        root.querySelectorAll('[data-series]').forEach((t) => {
+          t.classList.toggle('active', t === tab);
+          t.setAttribute('aria-selected', String(t === tab));
+        });
+        draw();
+      }),
+    );
+
+    root.querySelector('[data-fit-random]')!.addEventListener('click', () => {
+      rows = isAcc ? sampleAccuracy() : sampleCalibration();
+      buildTable();
+      draw();
+    });
+
+    root.querySelector('[data-fit-csv]')!.addEventListener('click', () => {
+      const csv = [headers.join(','), ...rows.map((row) => row.join(','))].join('\n');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+      a.download = isAcc ? 'Data.csv' : 'calibration.csv';
+      a.click();
+      URL.revokeObjectURL(a.href);
+    });
+
+    buildTable();
+    draw();
+  });
+</script>

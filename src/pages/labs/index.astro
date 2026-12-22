@@ -1,0 +1,288 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../../components/Icon.astro';
+import LabCard from '../../components/LabCard.astro';
+import ProgressSync from '../../components/ProgressSync.astro';
+import { getLabs } from '../../lib/labs';
+import { TRACKS, url, type Track } from '../../lib/site';
+
+const labs = await getLabs();
+const tracks = Object.keys(TRACKS) as Track[];
+---
+
+<BaseLayout title="Labs" description="Eleven hands-on IoT labs, from your first BlocklyProp program to a fully automated smart pot.">
+  <section class="page-hero">
+    <div class="container labs-hero">
+      <div>
+        <nav class="breadcrumbs" aria-label="Breadcrumb">
+          <a href={url('/')}>Home</a>
+          <Icon name="chevron-right" size={14} />
+          <span>Labs</span>
+        </nav>
+        <span class="eyebrow"><Icon name="flask-conical" size={16} /> Hands-on labs</span>
+        <h1>The learning path</h1>
+        <p class="lead">
+          Eleven labs that build on each other, from installing your tools to an automated smart pot. Each one includes step-by-step instructions,
+          interactive simulators and a quick knowledge check.
+        </p>
+      </div>
+      <div class="progress-card" data-progress-total={labs.length}>
+        <svg viewBox="0 0 120 120" class="big-ring" aria-hidden="true">
+          <circle cx="60" cy="60" r="52"></circle>
+          <circle cx="60" cy="60" r="52" class="fg" data-big-ring></circle>
+        </svg>
+        <div class="pc-text">
+          <b data-progress-pct>0%</b>
+          <span><span data-progress-count>0</span> of {labs.length} complete</span>
+        </div>
+        <a class="btn btn-primary btn-sm" href={url('/labs/lab-01')} data-progress-next>
+          <Icon name="play" size={15} /> <span data-progress-next-label>Start with Lab 1</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-tight">
+    <div class="container">
+      <div class="toolbar">
+        <div class="filters" role="toolbar" aria-label="Filter by track">
+          <button type="button" class="filter active" data-filter="all">All <span>{labs.length}</span></button>
+          {
+            tracks.map((t) => (
+              <button type="button" class="filter" data-filter={t} style={`--track:${TRACKS[t].color}`}>
+                <Icon name={TRACKS[t].icon} size={14} /> {t}
+                <span>{labs.filter((l) => l.data.track === t).length}</span>
+              </button>
+            ))
+          }
+        </div>
+        <label class="lab-search">
+          <Icon name="search" size={17} />
+          <input type="search" placeholder="Filter labs…" data-lab-filter aria-label="Filter labs by keyword" />
+        </label>
+      </div>
+
+      <div class="labs-grid" data-labs-grid>
+        {labs.map((lab) => <LabCard lab={lab} />)}
+      </div>
+      <p class="empty muted" data-empty hidden>No labs match that filter.</p>
+    </div>
+  </section>
+
+  <ProgressSync />
+</BaseLayout>
+
+<style>
+  .labs-hero {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 2.5rem;
+    align-items: center;
+  }
+
+  .progress-card {
+    display: grid;
+    justify-items: center;
+    gap: 0.8rem;
+    padding: 1.5rem 1.75rem;
+    border-radius: var(--radius-lg);
+    background: rgb(255 255 255 / 0.07);
+    border: 1px solid rgb(255 255 255 / 0.14);
+    position: relative;
+  }
+
+  .big-ring {
+    width: 130px;
+    height: 130px;
+    transform: rotate(-90deg);
+  }
+
+  .big-ring circle {
+    fill: none;
+    stroke: rgb(255 255 255 / 0.12);
+    stroke-width: 10;
+  }
+
+  .big-ring .fg {
+    stroke: var(--gold-500);
+    stroke-linecap: round;
+    stroke-dasharray: 326.7;
+    stroke-dashoffset: 326.7;
+    transition: stroke-dashoffset 0.8s ease;
+  }
+
+  .pc-text {
+    position: absolute;
+    top: 1.5rem;
+    height: 130px;
+    display: grid;
+    place-content: center;
+    text-align: center;
+  }
+
+  .pc-text b {
+    font: 700 1.8rem var(--font-display);
+    color: #fff;
+  }
+
+  .pc-text span {
+    font-size: 0.72rem;
+    color: rgb(255 255 255 / 0.7);
+    max-width: 90px;
+  }
+
+  .toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.75rem;
+  }
+
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .filter {
+    --track: var(--navy-700);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.5rem 0.9rem;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-2);
+    font: 600 0.88rem var(--font-sans);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .filter :global(svg) {
+    color: var(--track);
+  }
+
+  .filter span {
+    font-size: 0.72rem;
+    padding: 0.05rem 0.45rem;
+    border-radius: 99px;
+    background: var(--surface-2);
+    color: var(--muted);
+  }
+
+  .filter:hover {
+    border-color: var(--border-strong);
+  }
+
+  .filter.active {
+    background: var(--navy-900);
+    border-color: var(--navy-900);
+    color: #fff;
+  }
+
+  .filter.active :global(svg) {
+    color: var(--gold-400);
+  }
+
+  .filter.active span {
+    background: rgb(255 255 255 / 0.15);
+    color: #fff;
+  }
+
+  .lab-search {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.9rem;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    min-width: 240px;
+  }
+
+  .lab-search input {
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--text);
+    font: 500 0.92rem var(--font-sans);
+    width: 100%;
+  }
+
+  .lab-search:focus-within {
+    border-color: var(--gold-500);
+    box-shadow: 0 0 0 3px var(--ring);
+  }
+
+  .labs-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+    gap: 1.25rem;
+  }
+
+  .labs-grid :global(.lab-card) {
+    animation: card-in 0.4s ease both;
+  }
+
+  @keyframes card-in {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
+
+  .empty {
+    text-align: center;
+    padding: 3rem 0;
+  }
+
+  @media (max-width: 760px) {
+    .labs-hero {
+      grid-template-columns: 1fr;
+    }
+
+    .progress-card {
+      justify-self: start;
+    }
+  }
+</style>
+
+<script>
+  import { onProgress } from '../../lib/progress';
+
+  const cards = [...document.querySelectorAll<HTMLElement>('[data-lab-card]')];
+  const filters = [...document.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+  const input = document.querySelector<HTMLInputElement>('[data-lab-filter]')!;
+  const empty = document.querySelector<HTMLElement>('[data-empty]')!;
+  let track = 'all';
+
+  const apply = () => {
+    const q = input.value.trim().toLowerCase();
+    let shown = 0;
+    cards.forEach((c) => {
+      const ok = (track === 'all' || c.dataset.track === track) && (!q || c.dataset.search!.includes(q));
+      c.hidden = !ok;
+      if (ok) shown += 1;
+    });
+    empty.hidden = shown > 0;
+  };
+
+  filters.forEach((f) =>
+    f.addEventListener('click', () => {
+      track = f.dataset.filter!;
+      filters.forEach((x) => x.classList.toggle('active', x === f));
+      apply();
+    }),
+  );
+  input.addEventListener('input', apply);
+
+  const ring = document.querySelector<SVGCircleElement>('[data-big-ring]');
+  onProgress((done) => {
+    const pct = cards.length ? cards.filter((c) => done.has(c.dataset.labCard!)).length / cards.length : 0;
+    if (ring) ring.style.strokeDashoffset = String(326.7 * (1 - pct));
+  });
+</script>

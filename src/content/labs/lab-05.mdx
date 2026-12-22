@@ -1,0 +1,76 @@
+---
+title: Laser Ping Sensor, Speaker & LED
+number: '5'
+order: 5
+summary: Build a proximity alarm. Measure distance with a laser time-of-flight sensor and play louder sounds as objects get closer.
+track: Sensing
+duration: ~2 hours
+level: Intermediate
+skills: [Laser ping sensor, Time of flight, Multi-branch if/else, Audio playback, SD card]
+goals:
+  - Read distance from the laser ping sensor
+  - Implement multi-range conditional logic
+  - Play audio files at different volume levels
+  - Build a proximity-based feedback system
+materials:
+  - BlocklyProp Solo
+  - Propeller Activity Board WX + USB cable
+  - Laser ping distance sensor (pin 15)
+  - microSD card with a .wav file
+  - Speaker / headphones (audio jack)
+quiz:
+  - q: The sensor reads 30 cm. Which rule applies?
+    options: ['distance ≥ 50 (silent)', '30 ≤ distance < 50 (volume 7)', 'distance < 30 (volume 10)', 'None']
+    answer: 1
+    explain: 30 satisfies 30 ≤ distance < 50. Pay close attention to ≤ vs. < at the boundaries.
+  - q: How does a time-of-flight sensor measure distance?
+    options: ['By measuring temperature', 'By timing how long emitted light takes to bounce back', 'By counting wheel rotations', 'By measuring magnetic fields']
+    answer: 1
+  - q: Where must the .wav file be stored so the board can play it?
+    options: ['In the BlocklyProp project', 'On the microSD card in the board', 'In the EEPROM', 'On the USB cable']
+    answer: 1
+---
+
+## The challenge
+
+Create a script that:
+
+1. Reads the laser ping sensor in **centimeters** into a variable (e.g. `distance`). The sensor is on **pin 15**.
+2. Prints the distance with its unit, e.g. `distance: 10 cm`.
+3. Makes decisions using the table below.
+
+![Laser ping sensor block](../../assets/images/learning-modules/Lab_5/image1.png)
+
+| # | Condition | Action |
+| --- | --- | --- |
+| 1 | `distance ≥ 50 cm` | Speaker **off**. Print `"distance > 50"` |
+| 2 | `30 ≤ distance < 50 cm` | Play a sound (e.g. `techloop.wav`) at **volume 7**. Print `"30 ≤ distance < 50"` |
+| 3 | `distance < 30 cm` | Play the sound at **volume 10**. Print `"distance < 30"` |
+
+<SensorSim mode="distance" title="Try it: drag the object closer" />
+
+## Step-by-step
+
+<Steps>
+
+1. **Prepare audio.** Use the `techloop.wav` file provided by your instructor, or pick one from the [Parallax Sound Library ↗](https://learn.parallax.com/support/reference/sound-library). Copy the `.wav` file onto the board's microSD card.
+2. **Read the distance.** Connect the laser ping sensor to **pin 15**, read the distance in cm and store it in `distance`.
+3. **Implement the logic.** Use *if / else if / else* to cover all three ranges. Print the matching message and set the volume (7 for the medium range, 10 for close range).
+4. **Play music.** Use the sample pattern below to play the audio file.
+
+</Steps>
+
+![Sample blocks for playing music](../../assets/images/learning-modules/Lab_5/image2.png)
+
+<Callout type="tip" title="Order your conditions">
+Check the ranges in order (≥ 50, then ≥ 30, else). Once an *if* branch matches, the others are skipped, so you don't need to repeat both bounds in each test.
+</Callout>
+
+<Callout type="deliverable">
+Your program saved as a `.svg` file named like `Lab5_YourInitials_DescriptiveName` (e.g. `Lab5_AM_distance_audio`).
+</Callout>
+
+## Useful resources
+
+- [Parallax Sound Library ↗](https://learn.parallax.com/support/reference/sound-library)
+- [Propeller BlocklyProp Block Reference ↗](https://learn.parallax.com/support/reference/propeller-blocklyprop-block-reference)

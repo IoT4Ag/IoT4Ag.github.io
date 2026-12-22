@@ -1,0 +1,157 @@
+---
+title: Sensor Accuracy Evaluation
+number: 8A
+order: 8
+summary: Which distance sensor can you trust? Log laser and ultrasonic readings to an SD card, then use scatter plots and R² to compare their accuracy.
+track: Data
+duration: ~3 hours
+level: Intermediate
+skills: [SD card logging, CSV files, Ultrasonic vs. laser, Scatter plots, R² / goodness of fit]
+goals:
+  - Automate measurements with Blockly functions
+  - Record sensor data to a CSV file on an SD card
+  - Compare the accuracy of ultrasonic and laser ping sensors
+  - Plot actual vs. measured data and interpret R²
+materials:
+  - BlocklyProp Solo
+  - Propeller Activity Board WX + USB cable
+  - Laser ping sensor (pin 15)
+  - Ultrasonic sensor (pin 7)
+  - GND–VIN–SIG cables
+  - microSD card + card reader
+  - Ruler or measuring tape
+  - Excel (or any spreadsheet)
+quiz:
+  - q: What does an R² value very close to 1 tell you?
+    options: ['The sensor is broken', 'The measurements closely follow a straight-line relationship with the actual values', 'The sensor reads twice the actual distance', 'There is no relationship']
+    answer: 1
+    explain: R² measures how well a linear model explains the data. Also check the slope ≈ 1 and intercept ≈ 0 for true accuracy.
+  - q: Why must you close the file on the SD card after the loop?
+    options: ['To save battery', 'To make sure all data is actually written to the card', 'To delete old data', 'It is optional']
+    answer: 1
+  - q: Which surface is most likely to confuse an optical (laser) time-of-flight sensor?
+    options: ['Matte white cardboard', 'A brick wall', 'Transparent glass', 'A wooden door']
+    answer: 2
+    explain: Light passes through or reflects unpredictably from glass, which is a great thing to explore in the bonus task.
+---
+
+## Storing data on an SD card
+
+The Activity Board has a built-in microSD card reader. An SD card gives your Propeller project gigabytes of extra storage, which is perfect for logging measurements you'll analyze later.
+
+![Built-in microSD card reader](../../assets/images/learning-modules/Lab_8_Part_1/image1.png)
+
+## Connecting the sensors
+
+### Laser ping sensor
+
+The **Laser PING Rangefinder** is a near-infrared **time-of-flight** sensor. It measures how long emitted light takes to bounce back from an object.
+
+<Steps>
+
+1. Find the 3-wire cable labelled **GND, VIN, SIG**.
+2. Attach it to the sensor: GND → ground, VIN → voltage in, SIG → signal.
+3. Plug the other end into the **Ping socket (pin 15)** on the Activity Board.
+
+</Steps>
+
+![Laser ping sensor connection](../../assets/images/learning-modules/Lab_8_Part_1/image2.png)
+
+### Ultrasonic sensor
+
+**Ultrasonic sensors** bounce high-frequency sound off objects and give non-contact distance measurements from about **3 cm to 3 m**.
+
+<Steps>
+
+1. Use another GND–VIN–SIG cable.
+2. Attach it to the ultrasonic sensor.
+3. Plug it into the **General socket (pin 7)** and set the jumper caps to **5V** and **P7**.
+
+</Steps>
+
+![Ultrasonic sensor connection](../../assets/images/learning-modules/Lab_8_Part_1/image3.png)
+
+## The program
+
+### Main block
+
+- Ask the user for the number of measurements, `n_iteration`.
+- Set `iteration = 1`.
+- Open a CSV file on the SD card (`Data.csv`).
+- Create the header string `"actual, ping, ultrasonic"` and write it to the card.
+- Loop `n_iteration` times, calling the six functions below.
+- **Close the file** after the loop.
+
+### Six functions in the loop
+
+| Function | Job |
+| --- | --- |
+| `Print_iteration` | Prints *"Measurement XXX out of YYY"* |
+| `Get_actual` | Asks the user for the actual (tape-measured) distance |
+| `Read_ping` | Reads the laser ping sensor |
+| `Read_ultrasonic` | Reads the ultrasonic sensor |
+| `Write_data` | Bundles the three values into one line and saves it to the SD card |
+| `Print_data_to_save` | Prints the same line in the terminal |
+
+Save it as `Lab8_YourInitials_distance_sensors_accuracy`.
+
+### Blocks you'll need
+
+**SD card operations:** open file, build a header string, write data, new line, close file.
+
+![SD file open block](../../assets/images/learning-modules/Lab_8_Part_1/image5.png)
+
+![Create string header block](../../assets/images/learning-modules/Lab_8_Part_1/image6.png)
+
+![Write data block](../../assets/images/learning-modules/Lab_8_Part_1/image10.png)
+
+![Newline block](../../assets/images/learning-modules/Lab_8_Part_1/image11.png)
+
+![Close file block](../../assets/images/learning-modules/Lab_8_Part_1/image12.png)
+
+**Sensor reading:** laser ping distance, ultrasonic distance, convert number to string.
+
+![Laser ping distance block](../../assets/images/learning-modules/Lab_8_Part_1/image7.png)
+
+![Ultrasonic distance block](../../assets/images/learning-modules/Lab_8_Part_1/image8.png)
+
+![Convert to string block](../../assets/images/learning-modules/Lab_8_Part_1/image9.png)
+
+## Taking measurements
+
+Measure at equal intervals from **10 cm to 1 m**, in 10 cm steps (10, 20, 30 … 100 cm).
+
+<Steps>
+
+1. **Set up the tape.** Stretch a measuring tape between the sensors and a stationary object.
+2. **Position the sensors** 10 cm from the object. After each reading, move them back another 10 cm.
+3. **Record** each distance with both sensors.
+
+</Steps>
+
+![Distance measurement setup](../../assets/images/learning-modules/Lab_8_Part_1/image4.png)
+
+## Analyzing the data
+
+<Steps>
+
+1. Insert the SD card into a reader and open the CSV file.
+2. You'll see three columns: actual distance, laser ping and ultrasonic readings.
+3. Create a scatter plot: **Insert → Recommended Charts → X Y (Scatter)**.
+4. Right-click a data point → **Add Trendline** → tick *Display equation* and *Display R-squared value*.
+5. Compare the R² of the two sensors. Values closer to 1 indicate a better fit.
+
+</Steps>
+
+![Excel scatter plot example](../../assets/images/learning-modules/Lab_8_Part_1/image13.png)
+
+Practice the analysis right here. Switch between sensors, edit values, or generate new sample data:
+
+<FitStudio mode="accuracy" />
+
+<Callout type="deliverable">
+1. Your Blockly program (`Lab8_YourInitials_distance_sensors_accuracy.svg`).
+2. Two scatter plots with trendline equations and R²: actual vs. laser ping, and actual vs. ultrasonic.
+3. A short analysis: which sensor is more accurate, and why?
+4. **Bonus:** repeat with different target materials (black, white, transparent glass) and discuss how the material affects each sensor.
+</Callout>

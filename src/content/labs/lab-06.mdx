@@ -1,0 +1,97 @@
+---
+title: PAR & Soil Moisture Sensors
+number: '6'
+order: 6
+summary: Sense what plants care about. Measure photosynthetic light and soil moisture through analog inputs and switch a grow light and irrigation on demand.
+track: Sensing
+duration: ~2.5 hours
+level: Intermediate
+skills: [PAR sensor, Soil moisture sensor, Analog-to-digital (A/D), User set points, Functions]
+goals:
+  - Measure photosynthetic light with a PAR sensor
+  - Measure soil moisture with a soil moisture sensor
+  - Read analog sensors through the board's A/D converter
+  - Make decisions based on user-defined thresholds
+materials:
+  - BlocklyProp Solo
+  - Propeller Activity Board WX + USB cable
+  - PAR sensor (AD3)
+  - Soil moisture sensor (AD2)
+quiz:
+  - q: What wavelength range defines photosynthetically active radiation (PAR)?
+    options: ['100–300 nm', '400–700 nm', '700–1000 nm', '1–10 µm']
+    answer: 1
+    explain: PAR is visible light from 400 to 700 nm, the light plants use for photosynthesis.
+  - q: The raw PAR reading is 150 and par_threshold is 200. What should the program do?
+    options: ['Turn the light source ON (pin 26 high)', 'Turn the light source OFF', 'Turn on the irrigation pump', 'Nothing'] 
+    answer: 0
+  - q: Why are the raw sensor values described as "unitless"?
+    options: ['The sensors are broken', 'They are ADC numbers that need calibration to map to physical units', 'BlocklyProp removes units', 'Units are only shown in °F']
+    answer: 1
+    explain: Converting raw values into µmol/(m²s) requires calibration, which you'll do in Lab 8B.
+---
+
+## What is PAR?
+
+**Photosynthetically active radiation (PAR)** is the part of sunlight between **400 and 700 nm** that plants use for photosynthesis. It's their most important energy source. Too little *or* too much PAR can impair photosynthesis and become a stress factor.
+
+## Connecting the sensors
+
+The soil moisture sensor connects to the **"General" purpose socket**, the one next to PAR (second from the bottom when the sockets point to the right). Set its jumpers to **5V** and **AD2**:
+
+![Soil moisture sensor connection with jumpers on 5V and AD2](../../assets/images/learning-modules/Lab_6/image2.jpeg)
+
+## The challenge
+
+Create a script that:
+
+1. Asks the user for a light threshold and stores it as `par_threshold`.
+2. Asks the user for a soil moisture threshold and stores it as `moisture_threshold`.
+3. Reads PAR into `par`. The PAR sensor is on **AD3**.
+4. Reads soil moisture into `moisture`. The moisture sensor is on **AD2**.
+5. Prints both measured values in the terminal.
+6. If `par < par_threshold`, turns **ON** the light source (we use **LED 26** to represent a greenhouse lamp).
+7. If `moisture < moisture_threshold`, turns **ON** irrigation (we use **LED 27** to represent the pump).
+
+<Callout type="concept" title="Raw values have no units (yet)">
+These readings are unitless numbers from the analog-to-digital converter. To express PAR in physical units, µmol/(m²·s), the sensor must be **calibrated**. You'll do exactly that in Lab 8B.
+</Callout>
+
+Save it as `Lab6_YourInitials_PAR_moisture`.
+
+<SensorSim mode="lab6" title="Try it: greenhouse light & irrigation" />
+
+## Code structure
+
+### Main block
+
+- `iteration = 1`
+- Get the PAR threshold from the terminal.
+- Get the moisture threshold from the terminal.
+- In a *repeat forever* loop:
+  - Print the iteration number.
+  - Call **par_sensor**, **moisture_sensor**, **light_source** and **irrigation_pump**.
+  - Pause 3000 ms, increment `iteration`, then clear the terminal.
+
+### Four functions
+
+| Function | Job |
+| --- | --- |
+| `par_sensor` | Reads the PAR sensor and prints the value |
+| `moisture_sensor` | Reads the soil moisture sensor and prints the value |
+| `light_source` | If `par < par_threshold` → pin 26 **high** & print *"The light source is ON!"*; else pin 26 **low** & print *"The light source is OFF!"* |
+| `irrigation_pump` | If `moisture < moisture_threshold` → pin 27 **high** & print *"The irrigation pump is ON!"*; else pin 27 **low** & print *"…is OFF!"* |
+
+### Reading analog sensors
+
+Use the **A/D channel** block under **Analog/Pulses → voltage**:
+
+![A/D channel block](../../assets/images/learning-modules/Lab_6/image3.png)
+
+<Callout type="deliverable">
+Your program saved as `Lab6_YourInitials_PAR_moisture.svg`.
+</Callout>
+
+## Useful resources
+
+- [Propeller BlocklyProp Block Reference ↗](https://learn.parallax.com/support/reference/propeller-blocklyprop-block-reference)

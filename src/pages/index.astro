@@ -1,0 +1,615 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import HeroVisual from '../components/HeroVisual.astro';
+import LabCard from '../components/LabCard.astro';
+import ProgressSync from '../components/ProgressSync.astro';
+import SensorSim from '../components/widgets/SensorSim.astro';
+import banner from '../assets/images/course-instruction/banner.jpeg';
+import board from '../assets/images/hardware/custom_board_attached.png';
+import { getLabs } from '../lib/labs';
+import { TRACKS, url, type Track } from '../lib/site';
+
+const labs = await getLabs();
+const trackOrder = Object.keys(TRACKS) as Track[];
+const byTrack = trackOrder.map((t) => ({ track: t, meta: TRACKS[t], labs: labs.filter((l) => l.data.track === t) }));
+
+const pillars = [
+  {
+    icon: 'radio',
+    title: 'Sense',
+    text: 'Read temperature, humidity, light, distance and soil moisture with real sensors wired to a microcontroller.',
+  },
+  {
+    icon: 'cpu',
+    title: 'Decide',
+    text: 'Program logic with visual blocks. Use variables, loops, functions and thresholds to turn data into decisions.',
+  },
+  {
+    icon: 'zap',
+    title: 'Act',
+    text: 'Switch LEDs, spin servos, run pumps and power lamps through relays to control a living environment.',
+  },
+  {
+    icon: 'chart-line',
+    title: 'Analyze',
+    text: 'Log data to SD cards, evaluate accuracy, calibrate sensors and build live web dashboards.',
+  },
+];
+
+const outcomes = [
+  'Explain the basics of IoT and embedded systems',
+  'Understand the history and evolution of IoT, communication and computing technologies',
+  'Program a microcontroller to make automated decisions from sensor data',
+  'Analyze quantitative data and think critically about uncertainty',
+  'Identify applications of IoT in agriculture and the environment',
+];
+---
+
+<BaseLayout>
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-bg" aria-hidden="true">
+      <span class="orb o1"></span><span class="orb o2"></span>
+    </div>
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <span class="hero-badge"><Icon name="sparkles" size={15} /> Free & open course · UC Davis</span>
+        <h1>
+          Learn the Internet of Things by building a <span class="hl">smarter farm</span>.
+        </h1>
+        <p class="hero-lead">
+          A hands-on journey from your first blinking LED to a self-watering smart pot. Program a real microcontroller, read sensors, drive
+          actuators and turn data into decisions. No prior coding experience needed.
+        </p>
+        <div class="hero-ctas">
+          <a class="btn btn-primary btn-lg" href={url('/labs/lab-01')} data-progress-next>
+            <Icon name="play" size={18} /> <span data-progress-next-label>Start with Lab 1</span>
+          </a>
+          <a class="btn btn-lg hero-ghost" href={url('/labs')}>Browse all labs <Icon name="arrow-right" size={18} /></a>
+        </div>
+        <dl class="hero-stats">
+          <div><dt>{labs.length}</dt><dd>hands-on labs</dd></div>
+          <div><dt>10+</dt><dd>sensors & actuators</dd></div>
+          <div><dt>8</dt><dd>interactive simulators</dd></div>
+        </dl>
+      </div>
+      <div class="hero-art">
+        <HeroVisual />
+      </div>
+    </div>
+  </section>
+
+  <!-- PILLARS -->
+  <section class="section">
+    <div class="container">
+      <div class="section-head center reveal">
+        <span class="eyebrow"><Icon name="compass" size={16} /> How it works</span>
+        <h2>Every IoT system follows one loop</h2>
+        <p class="lead">Each lab adds a new piece to the same pattern, so by the end you can design complete monitoring and control systems.</p>
+      </div>
+      <div class="grid grid-4 pillars">
+        {
+          pillars.map((p, i) => (
+            <article class="card card-hover pillar reveal" style={`transition-delay:${i * 80}ms`}>
+              <span class="pillar-step">0{i + 1}</span>
+              <span class="icon-tile">
+                <Icon name={p.icon} size={22} />
+              </span>
+              <h3>{p.title}</h3>
+              <p class="muted">{p.text}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- LEARNING PATH -->
+  <section class="section path-section">
+    <div class="container">
+      <div class="path-head reveal">
+        <div class="section-head">
+          <span class="eyebrow"><Icon name="map" size={16} /> Learning path</span>
+          <h2>From first program to a smart pot</h2>
+          <p class="lead">Five tracks, eleven labs. Work through them in order or jump to what you need.</p>
+        </div>
+        <div class="path-progress card" data-progress-total={labs.length}>
+          <div class="pp-top">
+            <span>Your progress</span>
+            <b><span data-progress-count>0</span> / {labs.length} labs</b>
+          </div>
+          <div class="pp-bar"><span data-progress-bar></span></div>
+          <small class="muted">Saved privately in your browser. Mark labs complete as you go.</small>
+        </div>
+      </div>
+
+      <ol class="tracks">
+        {
+          byTrack.map(({ track, meta, labs: tl }, i) => (
+            <li class="track reveal" style={`--track:${meta.color}`}>
+              <div class="track-info">
+                <span class="track-icon">
+                  <Icon name={meta.icon} size={22} />
+                </span>
+                <div>
+                  <span class="track-step">Track {i + 1}</span>
+                  <h3>{track}</h3>
+                  <p class="muted">{meta.blurb}</p>
+                </div>
+              </div>
+              <div class="track-labs">
+                {tl.map((lab) => (
+                  <LabCard lab={lab} compact />
+                ))}
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <!-- TRY IT -->
+  <section class="section try-section">
+    <div class="container">
+      <div class="section-head center reveal">
+        <span class="eyebrow"><Icon name="mouse-pointer-click" size={16} /> Learn by doing</span>
+        <h2>Don't just read about it. Try it.</h2>
+        <p class="lead">
+          Every lab includes interactive simulators so you can experiment before touching hardware. Set the thresholds, press <strong>Auto-run</strong>,
+          and watch the smart pot keep a plant happy.
+        </p>
+      </div>
+      <div class="reveal">
+        <SensorSim mode="smartpot" title="Smart pot control room (from Lab 10)" />
+      </div>
+      <div class="try-more">
+        <a class="btn" href={url('/playground')}><Icon name="sliders-horizontal" size={17} /> Open the full playground</a>
+        <a class="btn btn-ghost" href={url('/hardware#explorer')}><Icon name="cpu" size={17} /> Explore the board</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- WHY AG -->
+  <section class="section">
+    <div class="container why-grid">
+      <div class="why-img reveal">
+        <Image src={banner} alt="Illustration of a connected farm with sensors, drones, tractors and a cloud dashboard" widths={[600, 1000]} sizes="(max-width: 900px) 100vw, 560px" data-zoomable />
+      </div>
+      <div class="reveal">
+        <span class="eyebrow"><Icon name="leaf" size={16} /> Why agriculture?</span>
+        <h2>Feeding the world takes data</h2>
+        <p class="lead">
+          Farms are becoming networks: soil probes, weather stations, drones and greenhouse controllers all sensing, deciding and acting in real time.
+          This course teaches the fundamentals behind those systems using affordable, classroom-friendly hardware.
+        </p>
+        <ul class="check-list">
+          {outcomes.map((o) => <li><Icon name="circle-check" size={18} /> {o}</li>)}
+        </ul>
+        <a class="btn btn-navy" href={url('/about')}>About the course <Icon name="arrow-right" size={17} /></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- HARDWARE -->
+  <section class="section hw-section">
+    <div class="container hw-grid">
+      <div class="reveal">
+        <span class="eyebrow"><Icon name="cpu" size={16} /> The hardware</span>
+        <h2>One board, endless experiments</h2>
+        <p class="lead">
+          Labs run on the Parallax <strong>Propeller Activity Board WX</strong>, an 8-core microcontroller with a breadboard, SD card, audio, servo
+          ports and Wi-Fi, extended with a custom green board for relays and sensors.
+        </p>
+        <div class="hw-feats">
+          <span><Icon name="cpu" size={16} /> 8-core P8X32A</span>
+          <span><Icon name="hard-drive" size={16} /> microSD logging</span>
+          <span><Icon name="wifi" size={16} /> Wi-Fi module</span>
+          <span><Icon name="plug" size={16} /> Relay outputs</span>
+        </div>
+        <a class="btn btn-primary" href={url('/hardware')}>Open the interactive board explorer <Icon name="arrow-right" size={17} /></a>
+      </div>
+      <div class="hw-img reveal">
+        <Image src={board} alt="Custom green board attached to the Propeller Activity Board WX" widths={[500, 900]} sizes="(max-width: 900px) 100vw, 520px" data-zoomable />
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="section-tight">
+    <div class="container">
+      <div class="cta reveal">
+        <div>
+          <h2>Ready to build your first IoT system?</h2>
+          <p>Grab a board, open Lab 1 and have your first program running in under an hour.</p>
+        </div>
+        <a class="btn btn-primary btn-lg" href={url('/labs/lab-01')}>Start learning <Icon name="arrow-right" size={18} /></a>
+      </div>
+    </div>
+  </section>
+
+  <ProgressSync />
+</BaseLayout>
+
+<style>
+  .btn-lg {
+    padding: 0.95rem 1.5rem;
+    font-size: 1rem;
+  }
+
+  /* Hero */
+  .hero {
+    position: relative;
+    overflow: hidden;
+    color: #fff;
+    background: linear-gradient(165deg, var(--navy-950) 0%, var(--navy-900) 55%, #0b3a70 100%);
+    padding-block: clamp(3.5rem, 8vw, 6rem) clamp(4rem, 9vw, 7rem);
+    margin-top: calc(var(--header-h) * -1);
+    padding-top: calc(var(--header-h) + clamp(3rem, 7vw, 5.5rem));
+  }
+
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+      linear-gradient(rgb(255 255 255 / 0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(255 255 255 / 0.04) 1px, transparent 1px);
+    background-size: 48px 48px;
+    mask-image: radial-gradient(ellipse at 70% 40%, black 20%, transparent 75%);
+  }
+
+  .orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(70px);
+  }
+
+  .o1 {
+    width: 520px;
+    height: 520px;
+    right: -120px;
+    top: -140px;
+    background: rgb(255 191 0 / 0.22);
+  }
+
+  .o2 {
+    width: 460px;
+    height: 460px;
+    left: -160px;
+    bottom: -220px;
+    background: rgb(31 92 153 / 0.7);
+  }
+
+  .hero-grid {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    gap: 3.5rem;
+    align-items: center;
+  }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.4rem 0.85rem;
+    border-radius: 999px;
+    background: rgb(255 191 0 / 0.12);
+    border: 1px solid rgb(255 191 0 / 0.35);
+    color: var(--gold-400);
+    font-size: 0.82rem;
+    font-weight: 600;
+    margin-bottom: 1.4rem;
+  }
+
+  .hero h1 {
+    color: #fff;
+    font-size: clamp(2.4rem, 5.2vw, 4.1rem);
+    line-height: 1.05;
+    letter-spacing: -0.035em;
+    margin-bottom: 1.25rem;
+  }
+
+  .hl {
+    background: linear-gradient(90deg, var(--gold-400), #ffe08a);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .hero-lead {
+    font-size: 1.15rem;
+    color: rgb(255 255 255 / 0.8);
+    max-width: 580px;
+    margin-bottom: 2rem;
+  }
+
+  .hero-ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .hero-ghost {
+    --btn-bg: rgb(255 255 255 / 0.06);
+    --btn-fg: #fff;
+    --btn-border: rgb(255 255 255 / 0.25);
+  }
+
+  .hero-stats {
+    display: flex;
+    gap: 2.5rem;
+    margin: 2.6rem 0 0;
+    padding-top: 1.6rem;
+    border-top: 1px solid rgb(255 255 255 / 0.12);
+  }
+
+  .hero-stats dt {
+    font: 700 2rem var(--font-display);
+    color: var(--gold-400);
+    line-height: 1;
+  }
+
+  .hero-stats dd {
+    margin: 0.35rem 0 0;
+    font-size: 0.85rem;
+    color: rgb(255 255 255 / 0.65);
+  }
+
+  /* Pillars */
+  .pillar {
+    position: relative;
+    padding: 1.75rem;
+  }
+
+  .pillar h3 {
+    margin: 1.1rem 0 0.5rem;
+  }
+
+  .pillar p {
+    margin: 0;
+    font-size: 0.95rem;
+  }
+
+  .pillar-step {
+    position: absolute;
+    top: 1.25rem;
+    right: 1.4rem;
+    font: 700 2.4rem var(--font-display);
+    color: var(--border);
+    line-height: 1;
+  }
+
+  /* Path */
+  .path-section {
+    background:
+      radial-gradient(900px 400px at 0% 0%, color-mix(in srgb, var(--gold-500) 7%, transparent), transparent 70%),
+      var(--surface-2);
+    border-block: 1px solid var(--border);
+  }
+
+  .path-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 2rem;
+    flex-wrap: wrap;
+    margin-bottom: 2.5rem;
+  }
+
+  .path-head .section-head {
+    margin-bottom: 0;
+  }
+
+  .path-progress {
+    min-width: 280px;
+    display: grid;
+    gap: 0.6rem;
+    padding: 1.1rem 1.25rem;
+  }
+
+  .pp-top {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.9rem;
+  }
+
+  .pp-bar {
+    height: 10px;
+    border-radius: 99px;
+    background: var(--border);
+    overflow: hidden;
+  }
+
+  .pp-bar span {
+    display: block;
+    height: 100%;
+    width: 0;
+    border-radius: inherit;
+    background: linear-gradient(90deg, var(--gold-500), var(--ok));
+    transition: width 0.6s ease;
+  }
+
+  .tracks {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .track {
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    gap: 1.5rem;
+    padding: 1.4rem;
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 5px solid var(--track);
+  }
+
+  .track-info {
+    display: flex;
+    gap: 0.9rem;
+    align-items: flex-start;
+  }
+
+  .track-icon {
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    border-radius: 13px;
+    background: color-mix(in srgb, var(--track) 15%, transparent);
+    color: var(--track);
+    flex-shrink: 0;
+  }
+
+  .track-step {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .track h3 {
+    margin: 0.1rem 0 0.3rem;
+  }
+
+  .track p {
+    margin: 0;
+    font-size: 0.9rem;
+  }
+
+  .track-labs {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 0.9rem;
+  }
+
+  /* Try */
+  .try-more {
+    display: flex;
+    justify-content: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  /* Why */
+  .why-grid,
+  .hw-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3.5rem;
+    align-items: center;
+  }
+
+  .why-img :global(img),
+  .hw-img :global(img) {
+    width: 100%;
+    height: auto;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+    cursor: zoom-in;
+  }
+
+  .check-list {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 1.75rem;
+    display: grid;
+    gap: 0.7rem;
+  }
+
+  .check-list li {
+    display: flex;
+    gap: 0.6rem;
+    color: var(--text-2);
+  }
+
+  .check-list :global(svg) {
+    color: var(--ok);
+    margin-top: 0.2rem;
+  }
+
+  .hw-section {
+    background: var(--surface-2);
+    border-block: 1px solid var(--border);
+  }
+
+  .hw-feats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0 0 1.75rem;
+  }
+
+  .hw-feats span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.45rem 0.8rem;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    font-size: 0.88rem;
+    font-weight: 550;
+  }
+
+  .hw-feats :global(svg) {
+    color: var(--gold-600);
+  }
+
+  /* CTA */
+  .cta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+    flex-wrap: wrap;
+    padding: clamp(2rem, 5vw, 3.25rem);
+    border-radius: 28px;
+    color: #fff;
+    background:
+      radial-gradient(600px 300px at 100% 0%, rgb(255 191 0 / 0.25), transparent 60%),
+      linear-gradient(135deg, var(--navy-950), var(--navy-800));
+    box-shadow: var(--shadow-lg);
+  }
+
+  .cta h2 {
+    color: #fff;
+    margin-bottom: 0.35rem;
+  }
+
+  .cta p {
+    margin: 0;
+    color: rgb(255 255 255 / 0.75);
+  }
+
+  @media (max-width: 1000px) {
+    .hero-grid,
+    .why-grid,
+    .hw-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .track {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .hero-stats {
+      gap: 1.5rem;
+    }
+
+    .hero-stats dt {
+      font-size: 1.6rem;
+    }
+  }
+</style>

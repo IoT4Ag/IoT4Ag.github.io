@@ -1,0 +1,108 @@
+---
+title: Sensor Calibration
+number: 8B
+order: 9
+summary: Turn raw numbers into real units. Calibrate a low-cost PAR sensor against a reference quantum meter and compare multi-point and two-point calibration.
+track: Data
+duration: ~3 hours
+level: Advanced
+skills: [Calibration, Characteristic curve, Linear regression, Inverse function, RMSE, Sensitivity & offset]
+goals:
+  - Explain why and when sensors need calibration
+  - Find a sensor's characteristic curve with multi-point curve fitting
+  - Apply two-point calibration
+  - Evaluate calibration quality with RMSE
+materials:
+  - BlocklyProp Solo
+  - Propeller Activity Board WX + USB cable
+  - PAR sensor (uncalibrated)
+  - Calibrated quantum (PAR) meter
+  - Excel (or any spreadsheet)
+quiz:
+  - q: What is a sensor's characteristic curve?
+    options: ['Its physical shape', 'The relationship between the measured quantity and the sensor output', 'The price-to-performance ratio', 'The wiring diagram']
+    answer: 1
+  - q: Your fit is raw = 0.27·PAR + 6. What is the sensitivity?
+    options: ['6 raw units', '0.27 raw units per µmol/(m²s)', '0.27 µmol/(m²s)', '1/6']
+    answer: 1
+    explain: Sensitivity is the slope, meaning how much the output changes per unit of input. The intercept (6) is the offset.
+  - q: To convert a new raw reading into calibrated PAR, you use…
+    options: ['The characteristic curve as is', 'The inverse of the characteristic curve', 'The R² value', 'The RMSE']
+    answer: 1
+    explain: The curve maps PAR → raw, so you need its inverse, PAR = (raw − b) / a, to go from raw back to PAR.
+---
+
+## What is PAR?
+
+**Photosynthetically active radiation (PAR)**, sunlight between 400 and 700 nm, is the most important energy source for crops. Too little or too much PAR can impair photosynthesis and become a stress factor.
+
+## Why calibrate?
+
+Calibration minimizes a sensor's **error**, the difference between what the sensor reports and the true value of the quantity being measured.
+
+<Callout type="concept" title="The characteristic curve">
+Calibration finds (or updates) the **characteristic curve**: the relationship between the quantity being measured and the sensor's output. Sensors drift over time, so calibration must be repeated periodically to keep measurements accurate.
+</Callout>
+
+## Multi-point curve fitting
+
+Our PAR sensor returns raw numbers. The goal is a characteristic curve that maps light intensity in **µmol/(m²·s)** to the sensor's output.
+
+<Steps>
+
+1. Measure with the PAR sensor at a range of light intensities (low, medium, high).
+2. Measure the same conditions with a **calibrated reference instrument** (quantum meter).
+3. Record all pairs in a table.
+4. Plot the sensor output against the reference light intensity.
+5. Fit a linear model. That line is the characteristic curve.
+
+</Steps>
+
+![Calibrated and uncalibrated sensors side by side](../../assets/images/learning-modules/Lab_8_Part_2/image2.jpeg)
+
+![Reference quantum meter](../../assets/images/learning-modules/Lab_8_Part_2/image3.png)
+
+### In Excel
+
+1. **Scatter plot:** select the two columns → **Insert → Charts → Scatter**.
+
+   ![Creating a scatter plot in Excel](../../assets/images/learning-modules/Lab_8_Part_2/image4.png)
+
+2. **Trendline:** right-click a point → **Add Trendline** → **Linear** → tick *Display Equation* and *Display R-squared value*.
+
+   ![Adding a trendline](../../assets/images/learning-modules/Lab_8_Part_2/image5.png)
+
+   ![Trendline options](../../assets/images/learning-modules/Lab_8_Part_2/image6.png)
+
+## Two-point calibration
+
+Use only the first and last rows of your data (the extreme values) to build a simpler calibration model:
+
+```text
+corrected = (raw − RawLow) × (ReferenceRange / RawRange) + ReferenceLow
+```
+
+If `RawLow` and `ReferenceLow` are both zero, this simplifies to:
+
+```text
+corrected = raw × (ReferenceRange / RawRange)
+```
+
+## Calibration studio
+
+Edit the table, or generate a new dataset, and watch the characteristic curve, its inverse, R², sensitivity, offset and the RMSE of both methods update live:
+
+<FitStudio mode="calibration" />
+
+<Callout type="deliverable">
+Submit a Word/PDF document including:
+1. Your measurements table.
+2. A scatter plot with the characteristic-curve equation.
+3. The inverse of the characteristic curve.
+4. Calibrated values from both techniques (multi-point and two-point).
+5. RMSE for each technique, and which one performs better.
+6. The sensor's **sensitivity** and its unit.
+7. Whether the sensor has an **offset (bias)**.
+8. The **maximum** light intensity the sensor can measure.
+9. A plot of calibrated vs. actual values with a trendline, and your interpretation.
+</Callout>

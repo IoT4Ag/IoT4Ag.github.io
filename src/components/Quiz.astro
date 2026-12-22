@@ -1,0 +1,278 @@
+---
+import Icon from './Icon.astro';
+
+interface Question {
+  q: string;
+  options: string[];
+  answer: number;
+  explain?: string;
+}
+
+interface Props {
+  questions: Question[];
+  id: string;
+}
+
+const { questions, id } = Astro.props;
+---
+
+{
+  questions.length > 0 && (
+    <section class="quiz" data-quiz={id} id="check-your-understanding">
+      <header class="quiz-head">
+        <span class="icon-tile">
+          <Icon name="graduation-cap" size={22} />
+        </span>
+        <div>
+          <h2>Check your understanding</h2>
+          <p class="muted">
+            {questions.length} quick questions. Pick an answer to get instant feedback.
+          </p>
+        </div>
+        <div class="quiz-score" aria-live="polite">
+          <b data-quiz-score>0</b>/<span>{questions.length}</span>
+        </div>
+      </header>
+      <ol class="quiz-list">
+        {questions.map((q, qi) => (
+          <li class="quiz-q" data-q={qi} data-answer={q.answer}>
+            <p class="quiz-prompt">{q.q}</p>
+            <div class="quiz-options" role="group" aria-label={`Question ${qi + 1}`}>
+              {q.options.map((opt, oi) => (
+                <button type="button" class="quiz-opt" data-opt={oi}>
+                  <span class="quiz-letter">{String.fromCharCode(65 + oi)}</span>
+                  <span>{opt}</span>
+                </button>
+              ))}
+            </div>
+            <p class="quiz-explain" hidden>
+              {q.explain}
+            </p>
+          </li>
+        ))}
+      </ol>
+      <div class="quiz-done" data-quiz-done hidden>
+        <Icon name="trophy" size={22} />
+        <span data-quiz-msg />
+        <button type="button" class="btn btn-sm" data-quiz-retry>
+          <Icon name="rotate-ccw" size={15} /> Try again
+        </button>
+      </div>
+    </section>
+  )
+}
+
+<style>
+  .quiz {
+    margin: 3rem 0 0;
+    padding: 1.5rem;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border);
+    background:
+      radial-gradient(500px 200px at 100% 0%, color-mix(in srgb, var(--gold-500) 10%, transparent), transparent 70%),
+      var(--surface);
+    box-shadow: var(--shadow-md);
+  }
+
+  .quiz-head {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .quiz-head h2 {
+    font-size: 1.35rem;
+    margin: 0;
+  }
+
+  .quiz-head h2::before {
+    display: none;
+  }
+
+  .quiz-head p {
+    margin: 0.2rem 0 0;
+    font-size: 0.9rem;
+  }
+
+  .quiz-score {
+    margin-left: auto;
+    font: 700 1.3rem var(--font-display);
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .quiz-score b {
+    color: var(--text);
+  }
+
+  .quiz-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 1.25rem;
+    counter-reset: q;
+  }
+
+  .quiz-q {
+    counter-increment: q;
+    margin: 0;
+  }
+
+  .quiz-prompt {
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 0.6rem;
+  }
+
+  .quiz-prompt::before {
+    content: counter(q) '. ';
+    color: var(--gold-600);
+  }
+
+  .quiz-options {
+    display: grid;
+    gap: 0.45rem;
+  }
+
+  .quiz-opt {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    width: 100%;
+    text-align: left;
+    padding: 0.65rem 0.85rem;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--bg-elev);
+    color: var(--text-2);
+    font: 500 0.95rem var(--font-sans);
+    cursor: pointer;
+    transition:
+      border-color 0.15s,
+      background 0.15s,
+      transform 0.15s;
+  }
+
+  .quiz-opt:hover:not(:disabled) {
+    border-color: var(--border-strong);
+    transform: translateX(3px);
+  }
+
+  .quiz-opt:disabled {
+    cursor: default;
+  }
+
+  .quiz-letter {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    background: var(--surface-2);
+    font-weight: 700;
+    font-size: 0.8rem;
+    flex-shrink: 0;
+  }
+
+  .quiz-opt.correct {
+    border-color: var(--ok);
+    background: color-mix(in srgb, var(--ok) 10%, var(--bg-elev));
+    color: var(--text);
+  }
+
+  .quiz-opt.correct .quiz-letter {
+    background: var(--ok);
+    color: #fff;
+  }
+
+  .quiz-opt.wrong {
+    border-color: var(--bad);
+    background: color-mix(in srgb, var(--bad) 8%, var(--bg-elev));
+  }
+
+  .quiz-opt.wrong .quiz-letter {
+    background: var(--bad);
+    color: #fff;
+  }
+
+  .quiz-explain {
+    margin: 0.6rem 0 0;
+    padding: 0.6rem 0.85rem;
+    border-radius: 10px;
+    background: var(--surface-2);
+    font-size: 0.9rem;
+    color: var(--text-2);
+  }
+
+  .quiz-done {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+    padding: 0.9rem 1rem;
+    border-radius: 14px;
+    background: var(--navy-900);
+    color: #fff;
+    font-weight: 600;
+  }
+
+  .quiz-done :global(svg) {
+    color: var(--gold-400);
+  }
+
+  .quiz-done .btn {
+    margin-left: auto;
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-quiz]').forEach((root) => {
+    const qs = [...root.querySelectorAll<HTMLElement>('[data-q]')];
+    const scoreEl = root.querySelector<HTMLElement>('[data-quiz-score]')!;
+    const done = root.querySelector<HTMLElement>('[data-quiz-done]')!;
+    const msg = root.querySelector<HTMLElement>('[data-quiz-msg]')!;
+    let answered = 0;
+    let correct = 0;
+
+    qs.forEach((q) => {
+      const answer = Number(q.dataset.answer);
+      const opts = [...q.querySelectorAll<HTMLButtonElement>('[data-opt]')];
+      opts.forEach((btn) =>
+        btn.addEventListener('click', () => {
+          const pick = Number(btn.dataset.opt);
+          opts.forEach((o) => (o.disabled = true));
+          opts[answer].classList.add('correct');
+          if (pick !== answer) btn.classList.add('wrong');
+          else correct += 1;
+          const ex = q.querySelector<HTMLElement>('.quiz-explain')!;
+          if (ex.textContent?.trim()) ex.hidden = false;
+          answered += 1;
+          scoreEl.textContent = String(correct);
+          if (answered === qs.length) {
+            done.hidden = false;
+            msg.textContent =
+              correct === qs.length
+                ? 'Perfect score! You have this lab down.'
+                : `You got ${correct} of ${qs.length}. Review the highlighted answers and try again.`;
+          }
+        }),
+      );
+    });
+
+    root.querySelector('[data-quiz-retry]')!.addEventListener('click', () => {
+      answered = 0;
+      correct = 0;
+      scoreEl.textContent = '0';
+      done.hidden = true;
+      qs.forEach((q) => {
+        q.querySelectorAll<HTMLButtonElement>('[data-opt]').forEach((o) => {
+          o.disabled = false;
+          o.classList.remove('correct', 'wrong');
+        });
+        q.querySelector<HTMLElement>('.quiz-explain')!.hidden = true;
+      });
+    });
+  });
+</script>

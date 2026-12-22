@@ -1,0 +1,250 @@
+---
+import Icon from '../Icon.astro';
+
+interface Props {
+  /** Show the raw sensor value (×10) step used by the Temp/RH sensor in Lab 4. */
+  raw?: boolean;
+}
+
+const { raw = false } = Astro.props;
+---
+
+<section class="widget temp-conv" data-temp-conv data-raw={raw ? '1' : '0'}>
+  <header class="widget-head">
+    <h3 class="widget-title"><Icon name="thermometer" /> {raw ? 'From raw sensor reading to °C' : 'Temperature converter'}</h3>
+    <span class="widget-badge">Interactive</span>
+  </header>
+  <div class="widget-body">
+    <div class="tc-row">
+      <div class="field">
+        <label>{raw ? 'Raw sensor reading (°F × 10)' : 'Temperature'} <output data-tc-in-out></output></label>
+        <input type="range" min={raw ? 0 : -40} max={raw ? 1200 : 120} step="1" value={raw ? 725 : 72} data-tc-in />
+      </div>
+      {
+        !raw && (
+          <div class="tc-units" role="radiogroup" aria-label="Input unit">
+            <button type="button" class="tc-unit active" data-unit="F" aria-pressed="true">°F</button>
+            <button type="button" class="tc-unit" data-unit="C" aria-pressed="false">°C</button>
+          </div>
+        )
+      }
+    </div>
+
+    <div class="tc-pipeline">
+      {
+        raw && (
+          <>
+            <div class="tc-stage">
+              <span class="tc-label">raw ÷ 10</span>
+              <span class="tc-val" data-tc-f>72.5 °F</span>
+            </div>
+            <Icon name="arrow-right" class="tc-arrow" />
+          </>
+        )
+      }
+      <div class="tc-stage tc-formula">
+        <span class="tc-label">formula</span>
+        <code data-tc-formula>(72 − 32) × 5 / 9</code>
+      </div>
+      <Icon name="arrow-right" class="tc-arrow" />
+      <div class="tc-stage tc-result">
+        <span class="tc-label">result</span>
+        <span class="tc-val big" data-tc-result>22.22 °C</span>
+      </div>
+    </div>
+
+    <div class="tc-gauge" aria-hidden="true">
+      <div class="tc-bar"><div class="tc-fill" data-tc-fill></div></div>
+      <div class="tc-scale"><span>-40°</span><span>0°</span><span>40°</span><span>80°</span><span>120°F</span></div>
+    </div>
+    <p class="tc-note muted" data-tc-note></p>
+  </div>
+</section>
+
+<style>
+  .tc-row {
+    display: flex;
+    gap: 1.25rem;
+    align-items: end;
+  }
+
+  .tc-row .field {
+    flex: 1;
+  }
+
+  .tc-units {
+    display: flex;
+    border: 1px solid var(--border-strong);
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 0.4rem;
+  }
+
+  .tc-unit {
+    padding: 0.5rem 1rem;
+    border: 0;
+    background: var(--surface);
+    color: var(--text-2);
+    font: 700 0.95rem var(--font-mono);
+    cursor: pointer;
+  }
+
+  .tc-unit.active {
+    background: var(--navy-900);
+    color: var(--gold-400);
+  }
+
+  .tc-pipeline {
+    display: flex;
+    align-items: stretch;
+    gap: 0.75rem;
+    margin: 1.25rem 0;
+    flex-wrap: wrap;
+  }
+
+  .tc-stage {
+    flex: 1;
+    min-width: 150px;
+    display: grid;
+    gap: 0.25rem;
+    padding: 0.85rem 1rem;
+    border-radius: 12px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+  }
+
+  .tc-result {
+    background: color-mix(in srgb, var(--gold-500) 14%, var(--surface));
+    border-color: color-mix(in srgb, var(--gold-500) 45%, transparent);
+  }
+
+  .tc-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .tc-val {
+    font: 700 1.1rem var(--font-mono);
+  }
+
+  .tc-val.big {
+    font-size: 1.5rem;
+  }
+
+  .tc-formula code {
+    font-size: 0.95rem;
+    background: none;
+    border: 0;
+    padding: 0;
+  }
+
+  :global(.tc-arrow) {
+    align-self: center;
+    color: var(--muted);
+  }
+
+  .tc-bar {
+    height: 12px;
+    border-radius: 99px;
+    background: linear-gradient(90deg, #3b82f6, #22c55e 45%, #f59e0b 70%, #ef4444);
+    position: relative;
+  }
+
+  .tc-fill {
+    position: absolute;
+    top: 50%;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--surface);
+    border: 4px solid var(--navy-900);
+    transform: translate(-50%, -50%);
+    transition: left 0.15s;
+  }
+
+  .tc-scale {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin-top: 0.4rem;
+  }
+
+  .tc-note {
+    margin: 0.9rem 0 0;
+    font-size: 0.9rem;
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-temp-conv]').forEach((root) => {
+    const raw = root.dataset.raw === '1';
+    const input = root.querySelector<HTMLInputElement>('[data-tc-in]')!;
+    const inOut = root.querySelector<HTMLElement>('[data-tc-in-out]')!;
+    const fEl = root.querySelector<HTMLElement>('[data-tc-f]');
+    const formula = root.querySelector<HTMLElement>('[data-tc-formula]')!;
+    const result = root.querySelector<HTMLElement>('[data-tc-result]')!;
+    const fill = root.querySelector<HTMLElement>('[data-tc-fill]')!;
+    const note = root.querySelector<HTMLElement>('[data-tc-note]')!;
+    const units = root.querySelectorAll<HTMLButtonElement>('[data-unit]');
+    let unit: 'F' | 'C' = 'F';
+
+    const fmt = (n: number) => (Math.round(n * 100) / 100).toFixed(2);
+
+    const update = () => {
+      const v = Number(input.value);
+      let tempF: number;
+      if (raw) {
+        tempF = v / 10;
+        inOut.textContent = String(v);
+        fEl!.textContent = `${tempF.toFixed(1)} °F`;
+        formula.textContent = `(${tempF.toFixed(1)} − 32) × 5 / 9`;
+        result.textContent = `${fmt(((tempF - 32) * 5) / 9)} °C`;
+        note.innerHTML = `The sensor reports temperature ×10, so <code>${v}</code> means ${tempF.toFixed(1)} °F. Divide by 10 <em>before</em> converting.`;
+      } else if (unit === 'F') {
+        tempF = v;
+        inOut.textContent = `${v} °F`;
+        formula.textContent = `(${v} − 32) × 5 / 9`;
+        result.textContent = `${fmt(((v - 32) * 5) / 9)} °C`;
+        note.textContent = `“${v} degrees F is about ${fmt(((v - 32) * 5) / 9)} C.” Parentheses matter: subtract 32 first, then scale.`;
+      } else {
+        tempF = (v * 9) / 5 + 32;
+        inOut.textContent = `${v} °C`;
+        formula.textContent = `${v} × 9 / 5 + 32`;
+        result.textContent = `${fmt(tempF)} °F`;
+        note.textContent = `The inverse formula: multiply by 9/5, then add 32.`;
+      }
+      const pct = Math.min(100, Math.max(0, ((tempF + 40) / 160) * 100));
+      fill.style.left = `${pct}%`;
+    };
+
+    units.forEach((btn) =>
+      btn.addEventListener('click', () => {
+        const next = btn.dataset.unit as 'F' | 'C';
+        if (next === unit) return;
+        const v = Number(input.value);
+        unit = next;
+        units.forEach((b) => {
+          b.classList.toggle('active', b === btn);
+          b.setAttribute('aria-pressed', String(b === btn));
+        });
+        if (unit === 'C') {
+          input.min = '-40';
+          input.max = '50';
+          input.value = String(Math.round(((v - 32) * 5) / 9));
+        } else {
+          input.min = '-40';
+          input.max = '120';
+          input.value = String(Math.round((v * 9) / 5 + 32));
+        }
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+      }),
+    );
+
+    input.addEventListener('input', update);
+    update();
+  });
+</script>

@@ -1,0 +1,343 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import ali from '../assets/images/people/Ali_Moghimi.jpg';
+import reza from '../assets/images/people/Mohammadreza_Narimani.jpg';
+import { SITE, TRACKS, url, type Track } from '../lib/site';
+import { getLabs } from '../lib/labs';
+
+const labs = await getLabs();
+
+const topics = [
+  { icon: 'network', text: 'Internet of Things (IoT) and embedded devices' },
+  { icon: 'history', text: 'History and evolution of IoT, communication and computing' },
+  { icon: 'radio', text: 'Sensors and actuators' },
+  { icon: 'cpu', text: 'Microcontrollers' },
+  { icon: 'wifi', text: 'Data communication technology' },
+  { icon: 'chart-line', text: 'Data analysis and visualization' },
+  { icon: 'layout-dashboard', text: 'Designing web applications' },
+  { icon: 'hammer', text: 'Hands-on IoT projects' },
+];
+
+const outcomes = [
+  'Explain the basics of IoT and embedded systems.',
+  'Describe the history and evolution of IoT, communication and computing technologies.',
+  'Program a microcontroller to make automated decisions from sensor data.',
+  'Apply data analysis and visualization, and think critically about measurement uncertainty.',
+  'Identify applications of IoT in agriculture and environmental monitoring.',
+];
+
+const team = [
+  {
+    img: ali,
+    name: 'Dr. Ali Moghimi',
+    role: 'Faculty lead',
+    dept: 'Department of Biological and Agricultural Engineering',
+    email: 'amoghimi@ucdavis.edu',
+  },
+  {
+    img: reza,
+    name: 'Mohammadreza Narimani',
+    role: 'Lab materials & web development',
+    dept: 'Department of Biological and Agricultural Engineering',
+    email: 'mnarimani@ucdavis.edu',
+  },
+];
+
+const trackList = Object.keys(TRACKS) as Track[];
+---
+
+<BaseLayout title="About" description="About IoT4Ag: hands-on Internet of Things labs for agriculture and the environment from UC Davis.">
+  <section class="page-hero">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href={url('/')}>Home</a>
+        <Icon name="chevron-right" size={14} />
+        <span>About</span>
+      </nav>
+      <span class="eyebrow"><Icon name="info" size={16} /> About</span>
+      <h1>Technology for the field, taught by building</h1>
+      <p class="lead">
+        {SITE.name} is a free, hands-on introduction to the Internet of Things through agriculture and the environment, developed at the
+        University of California, Davis.
+      </p>
+    </div>
+  </section>
+
+  <section class="section-tight">
+    <div class="container about-grid">
+      <div class="about-copy">
+        <h2>What you'll learn</h2>
+        <p>
+          The labs walk you from your very first visual program to an automated plant-growing system. Along the way you'll wire real sensors and
+          actuators, write decision-making logic, log and analyze data, calibrate instruments and build web dashboards. No prior programming or
+          electronics experience is needed.
+        </p>
+        <div class="topics">
+          {
+            topics.map((t) => (
+              <div class="topic">
+                <Icon name={t.icon} size={18} />
+                <span>{t.text}</span>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+      <aside class="card outcomes">
+        <h3><Icon name="target" size={20} /> Learning outcomes</h3>
+        <ol>
+          {outcomes.map((o) => <li>{o}</li>)}
+        </ol>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section-tight alt">
+    <div class="container">
+      <div class="section-head center">
+        <span class="eyebrow"><Icon name="route" size={16} /> Structure</span>
+        <h2>Five tracks, {labs.length} labs</h2>
+      </div>
+      <div class="tracks">
+        {
+          trackList.map((t) => {
+            const n = labs.filter((l) => l.data.track === t).length;
+            return (
+              <a class="track card-hover" href={url('/labs')} style={`--track:${TRACKS[t].color}`}>
+                <span class="track-icon">
+                  <Icon name={TRACKS[t].icon} size={22} />
+                </span>
+                <b>{t}</b>
+                <span class="muted">{TRACKS[t].blurb}</span>
+                <span class="track-n">
+                  {n} lab{n === 1 ? '' : 's'}
+                </span>
+              </a>
+            );
+          })
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section-tight">
+    <div class="container">
+      <div class="section-head center">
+        <span class="eyebrow"><Icon name="users" size={16} /> Team</span>
+        <h2>Who built this</h2>
+        <p class="lead">
+          Created at the <a href={SITE.lab} target="_blank" rel="noopener">UC Davis AgTech Lab</a>, Department of Biological and
+          Agricultural Engineering.
+        </p>
+      </div>
+      <div class="team">
+        {
+          team.map((p) => (
+            <article class="person card">
+              <Image src={p.img} alt={p.name} width={160} height={160} class="avatar" />
+              <div>
+                <h3>{p.name}</h3>
+                <p class="role">{p.role}</p>
+                <p class="muted dept">{p.dept}</p>
+                <a class="mail" href={`mailto:${p.email}`}>
+                  <Icon name="mail" size={15} /> {p.email}
+                </a>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section-tight">
+    <div class="container">
+      <div class="card open-card">
+        <div>
+          <h3><Icon name="github" size={20} /> Open source</h3>
+          <p class="muted">
+            All lab content and this website are open. Found a typo or have an idea for a new lab? Contributions and issues are welcome.
+          </p>
+        </div>
+        <a class="btn btn-navy" href={SITE.repo} target="_blank" rel="noopener">View on GitHub <Icon name="external-link" size={16} /></a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 2.5rem;
+    align-items: start;
+  }
+
+  .about-copy p {
+    color: var(--text-2);
+    font-size: 1.05rem;
+  }
+
+  .topics {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+    gap: 0.6rem;
+    margin-top: 1.5rem;
+  }
+
+  .topic {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.75rem 0.9rem;
+    border-radius: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    font-size: 0.93rem;
+    font-weight: 550;
+  }
+
+  .topic :global(svg) {
+    color: var(--gold-600);
+  }
+
+  .outcomes {
+    border-top: 4px solid var(--gold-500);
+  }
+
+  .outcomes h3,
+  .open-card h3 {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 1.15rem;
+  }
+
+  .outcomes ol {
+    padding-left: 1.2rem;
+    margin: 0.75rem 0 0;
+    display: grid;
+    gap: 0.6rem;
+    color: var(--text-2);
+  }
+
+  .outcomes li::marker {
+    font-weight: 700;
+    color: var(--gold-600);
+  }
+
+  .alt {
+    background: var(--surface-2);
+    border-block: 1px solid var(--border);
+  }
+
+  .tracks {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+    gap: 1rem;
+  }
+
+  .track {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 1.3rem;
+    border-radius: var(--radius);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-top: 4px solid var(--track);
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .track-icon {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    color: var(--track);
+    background: color-mix(in srgb, var(--track) 14%, transparent);
+  }
+
+  .track b {
+    font: 700 1.1rem var(--font-display);
+  }
+
+  .track .muted {
+    font-size: 0.88rem;
+  }
+
+  .track-n {
+    margin-top: auto;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--track);
+  }
+
+  .team {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+    gap: 1.25rem;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  .person {
+    display: flex;
+    gap: 1.25rem;
+    align-items: center;
+  }
+
+  .person :global(.avatar) {
+    width: 110px;
+    height: 110px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid var(--gold-500);
+    flex-shrink: 0;
+  }
+
+  .person h3 {
+    margin: 0;
+    font-size: 1.2rem;
+  }
+
+  .role {
+    margin: 0.2rem 0 0;
+    font-weight: 600;
+    color: var(--link);
+  }
+
+  .dept {
+    margin: 0.15rem 0 0.6rem;
+    font-size: 0.88rem;
+  }
+
+  .mail {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.9rem;
+  }
+
+  .open-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+  }
+
+  .open-card p {
+    margin: 0.4rem 0 0;
+  }
+
+  @media (max-width: 860px) {
+    .about-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -1,0 +1,67 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import { url } from '../lib/site';
+---
+
+<BaseLayout title="Page not found">
+  <section class="nf">
+    <div class="container nf-inner">
+      <div class="code" aria-hidden="true">4<span class="sprout"><Icon name="sprout" size={88} /></span>4</div>
+      <h1>This plot is empty</h1>
+      <p class="lead muted">The page you’re looking for hasn’t been planted, or it moved. Try search, or head back to the labs.</p>
+      <div class="actions">
+        <a class="btn btn-primary" href={url('/')}><Icon name="house" size={17} /> Home</a>
+        <a class="btn btn-ghost" href={url('/labs')}><Icon name="flask-conical" size={17} /> All labs</a>
+        <button class="btn btn-ghost" type="button" data-search-open><Icon name="search" size={17} /> Search</button>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .nf {
+    padding: 6rem 0 7rem;
+    text-align: center;
+  }
+
+  .nf-inner {
+    display: grid;
+    justify-items: center;
+  }
+
+  .code {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font: 800 clamp(5rem, 14vw, 9rem) / 1 var(--font-display);
+    color: var(--navy-900);
+  }
+
+  :global([data-theme='dark']) .code {
+    color: #fff;
+  }
+
+  .sprout {
+    display: grid;
+    place-items: center;
+    width: 1em;
+    height: 1em;
+    border-radius: 50%;
+    background: var(--gold-500);
+    color: var(--navy-900);
+    animation: float 5s ease-in-out infinite;
+  }
+
+  .nf h1 {
+    margin-top: 1.5rem;
+  }
+
+  .actions {
+    display: flex;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-top: 1.5rem;
+  }
+</style>

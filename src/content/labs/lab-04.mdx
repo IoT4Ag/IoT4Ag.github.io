@@ -1,0 +1,117 @@
+---
+title: Temperature & Humidity Sensor
+number: '4'
+order: 4
+summary: Read your first real sensor. Measure air temperature and relative humidity, convert units and let the board decide whether to cool or heat.
+track: Sensing
+duration: ~2.5 hours
+level: Beginner
+skills: [Temp/RH sensor, Unit conversion, Sensor scaling, Built-in LEDs, Decisions]
+goals:
+  - Measure temperature with the Temp/RH sensor
+  - Measure relative humidity (%) with the same sensor
+  - Scale raw sensor values correctly before using them
+  - Make decisions and drive LEDs based on live sensor data
+materials:
+  - BlocklyProp Solo
+  - Propeller Activity Board WX
+  - Parallax USB programming cable
+  - Temperature & humidity sensor (on pin 14)
+quiz:
+  - q: The sensor reports a temperature of 725. What is the actual temperature?
+    options: ['725 °F', '72.5 °F', '7.25 °F', '22.5 °C']
+    answer: 1
+    explain: The Temp/RH sensor reports values ×10, so divide by 10 first.
+  - q: With the threshold at 70 °F, which LED blinks when the temperature is exactly 70 °F?
+    options: ['P26 (AC)', 'P27 (heater)', 'Both', 'Neither']
+    answer: 1
+    explain: The AC rule is temp_F > 70, so 70 falls into the "≤ 70" branch and the heater (P27) blinks.
+  - q: Why does the lab ask for a reading counter `k` that increments each loop?
+    options: ['The sensor needs it to work', 'To label each measurement so you can tell readings apart', 'To slow down the loop', 'To convert °F to °C']
+    answer: 1
+---
+
+## Assignment 1: Temperature converter (revisited)
+
+Reuse the logic from Lab 3. Get a temperature value and its unit (`F` or `C`) from the user, convert it to the other unit and print the result.
+
+Save it as `Lab4_YourInitials_temp_convertor` (e.g. `Lab4_AM_temp_convertor`).
+
+## Assignment 2: Read the sensor and decide
+
+Create a script that:
+
+1. Reads the temperature in Fahrenheit into a variable (e.g. `temp_F`). The sensor is on **pin 14**.
+2. Reads relative humidity (%) into a variable (e.g. `rh`).
+3. Prints the temperature in both °F and °C, for example:
+
+   ```text
+   Temp: 72 F
+   Temp: 22.22 C
+   ```
+
+4. Prints RH with its unit, e.g. `RH = 50 %`.
+5. Makes a decision based on temperature:
+
+| Condition | Terminal message | Action |
+| --- | --- | --- |
+| `temp_F > 70` | "Turn on AC" | Blink the LED on **P26** every 300 ms |
+| `temp_F ≤ 70` | "Turn on the heater" | Blink the LED on **P27** every 300 ms |
+
+<Callout type="note">
+The 70 °F threshold guarantees that exactly one condition is always true, so you'll always see a message and one blinking LED.
+</Callout>
+
+Save it as `Lab4_YourInitials_temp_rh_measurements`.
+
+<SensorSim mode="thermostat" title="Try it: thermostat logic" />
+
+## Step-by-step
+
+### Temperature conversion: structure
+
+- **Main block:** a *repeat forever* loop that asks for a number and a unit (F or C), calls your conversion function and pauses for 3 seconds. Start with a new line and a prompt.
+- **Function:** converts the value to the other unit using *if…else* and prints e.g. *"72 degrees F is about 22.22 C."*
+
+### Conversion hints
+
+<Callout type="warning" title="Sensor values are scaled ×10">
+The temperature read by the sensor is **10 times** the actual value, so you must divide by 10 first:
+**`Temp_in_C = (temp_F / 10 − 32) × 5/9`**
+
+The same applies to humidity: divide the RH reading by 10 to get a percentage.
+</Callout>
+
+<TempConverter raw />
+
+BlocklyProp uses integers. Use *terminal print* with the **float** option and choose how many digits to show before and after the decimal point.
+
+![Float print example](../../assets/images/learning-modules/Lab_4/image1.png)
+
+![Temperature conversion example](../../assets/images/learning-modules/Lab_4/image3.png)
+
+### Sensor reading: structure
+
+- **Main block**
+  - *Before* the loop, create a counter `k = 1`.
+  - Inside a *repeat forever* loop:
+    - Clear the terminal (*Terminal clear screen*).
+    - Print `"Reading #" k` (the first iteration prints *Reading # 1*).
+    - Call a function that converts the temperature to Celsius.
+    - Print the reading number, temperature in °F and °C, and RH in %.
+    - Print the decision (AC or heater) and blink the matching LED at 300 ms. Turn the LED off when its condition is no longer true.
+    - Pause for 3 seconds, then increment `k = k + 1`.
+- **Function:** converts °F to °C (remember to divide the raw reading by 10 first).
+
+<Callout type="deliverable">
+Both programs saved as `.svg` files:
+- `Lab4_YourInitials_temp_convertor.svg`
+- `Lab4_YourInitials_temp_rh_measurements.svg`
+</Callout>
+
+## Useful resources
+
+- [Propeller BlocklyProp Block Reference ↗](https://learn.parallax.com/support/reference/propeller-blocklyprop-block-reference)
+- [Temp & RH sensor blocks ↗](https://learn.parallax.com/support/reference/propeller-blocklyprop-block-reference/sensor/temp-humidity)
+- [Temperature & humidity sensor wiring & example code ↗](https://learn.parallax.com/support/reference/propeller-blocklyprop-block-reference/sensor/temp-humidity/temperature-humidity)
+- [Blink an LED ↗](https://learn.parallax.com/tutorials/language/blocklyprop/blink-light)

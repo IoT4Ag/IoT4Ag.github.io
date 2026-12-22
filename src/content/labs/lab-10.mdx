@@ -1,0 +1,117 @@
+---
+title: 'Capstone: The Smart Pot'
+number: '10'
+order: 11
+summary: Bring everything together. Build a small controlled-environment system that senses temperature, humidity, light and soil moisture, then automatically drives a fan, window, grow lamp and pump.
+track: Capstone
+duration: Project (1–2 weeks)
+level: Advanced
+skills: [System integration, Multiple sensors, Multiple actuators, Set points, Control logic]
+goals:
+  - Read data from multiple sensors in one program
+  - Make decisions from sensor data and user-defined set points
+  - Activate and coordinate multiple actuators
+  - Organize a larger program into clear functions
+materials:
+  - BlocklyProp Solo
+  - Propeller Activity Board WX + USB cable
+  - PAR sensor (AD3)
+  - Temperature/RH sensor (pin 14)
+  - Soil moisture sensor (AD2)
+  - Servo motor (pins 16/17)
+  - Peristaltic pump on relay 1 (pin 13)
+  - Lamp on relay 2 (pin 12)
+  - Outlet power relay modules
+quiz:
+  - q: In the smart pot, what does the servo motor represent?
+    options: ['An irrigation pump', 'A greenhouse window that opens when humidity is high', 'A grow lamp', 'A temperature sensor']
+    answer: 1
+  - q: Soil moisture drops below moisture_threshold. Which pin goes high?
+    options: ['P12 (relay 2)', 'P13 (relay 1)', 'P26', 'P14']
+    answer: 1
+  - q: Which sequence best describes the smart pot's control loop?
+    options: ['Act → sense → decide', 'Sense → decide → act', 'Decide → act → sense', 'Sense → act → decide']
+    answer: 1
+    explain: Every IoT control system follows the same pattern. Measure a physical quantity, decide based on set points, then act.
+---
+
+## Project goal
+
+Develop a **smart pot**: a small-scale controlled environment that senses the conditions around a plant and makes decisions to keep it in its ideal growing range.
+
+- **Sensing:** temperature & relative humidity, PAR (light) and soil moisture.
+- **Acting:** a fan indicator LED, a servo-driven window, an irrigation pump and a lamp.
+
+This project integrates nearly everything from the previous labs. Your program asks the user for the desired values (**set points**) for each parameter, reads the sensors continuously and activates the actuators accordingly.
+
+<Callout type="concept" title="Sense → Decide → Act">
+Every IoT control system follows the same workflow: **measure a physical quantity → make a decision → act on that decision**.
+</Callout>
+
+![The workflow of the smart pot, from sensing to acting](../../assets/images/learning-modules/Lab_10/image1.png)
+
+## Explore the control room
+
+Before writing any code, experiment with set points and watch how the system reacts. Press **Auto-run** to see the closed loop in action: the pump raises soil moisture, the lamp adds light, the window vents humidity and the fan cools the air.
+
+<SensorSim mode="smartpot" />
+
+## Program structure
+
+The code has a **main block** and **eight functions**.
+
+### Main block
+
+- Create `iteration = 1`.
+- Ask the user for set points and store them as variables:
+  - `temp_threshold`
+  - `rh_threshold`
+  - `par_threshold`
+  - `moisture_threshold`
+- In a **repeat forever** loop:
+  - Print `iteration` to show how many measurements have been taken.
+  - Call the eight functions below, in order.
+  - Pause 3000 ms, increment `iteration` and clear the terminal.
+
+### Functions
+
+| Function | Purpose |
+| --- | --- |
+| `temp_sensor` | Read temperature |
+| `rh_sensor` | Read relative humidity |
+| `par_sensor` | Read ambient light intensity |
+| `moisture_sensor` | Read soil moisture |
+| `led_light` | Turn LED 26 on/off based on temperature |
+| `servo_motor` | Rotate the servo based on RH |
+| `light_source` | Turn the lamp on/off based on PAR |
+| `irrigation_pump` | Turn the pump on/off based on soil moisture |
+
+## Control logic
+
+| Condition | Action |
+| --- | --- |
+| Temperature > `temp_threshold` | Turn **on** LED 26 (stands in for a fan). Otherwise turn it off. |
+| RH > `rh_threshold` | Rotate the servo to **90°** (open the greenhouse window). Otherwise **0°** (closed). |
+| Soil moisture < `moisture_threshold` | Turn **on** the pump (relay 1) until moisture recovers. Otherwise off. |
+| PAR < `par_threshold` | Turn **on** the light source (relay 2) until light recovers. Otherwise off. |
+
+## Pin assignments
+
+| Sensor / actuator | Pin |
+| --- | --- |
+| Temp/RH sensor | Pin 14 |
+| Soil moisture sensor (General socket) | AD2 |
+| PAR sensor | AD3 |
+| Servo motor (top servo header) | Pin 16/17, as in Lab 7 |
+| Pump via relay module on **relay 1** | Pin 13 |
+| Light source via relay module on **relay 2** | Pin 12 |
+
+<Callout type="tip" title="Build it incrementally">
+Don't wire everything at once. Get one sensor + one actuator pair working (e.g. moisture → pump), test it, then add the next. Reuse your functions from Labs 4, 6 and 7.
+</Callout>
+
+<Callout type="deliverable">
+- Your program saved as `project_firstName_lastName.svg`.
+- A photo of your working system.
+- *(Optional)* A short video of your smart pot in action.
+</Callout>

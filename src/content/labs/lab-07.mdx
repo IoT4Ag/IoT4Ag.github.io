@@ -1,0 +1,133 @@
+---
+title: Controlling Actuators
+number: '7'
+order: 7
+summary: Close the loop. Drive a servo-powered fan and a peristaltic irrigation pump through a power relay, based on humidity and soil moisture readings.
+track: Actuation
+duration: ~3 hours
+level: Intermediate
+skills: [Servo motors, Peristaltic pump, Power relay, Normally open/closed, Closed-loop control]
+goals:
+  - Control a continuous-rotation servo motor
+  - Switch an AC-powered pump through an outlet power relay
+  - Trigger actuators from live sensor readings and user set points
+materials:
+  - BlocklyProp Solo
+  - Propeller Activity Board WX + USB cable
+  - Soil moisture sensor (AD2)
+  - Temperature/RH sensor (pin 14)
+  - Feedback 360° high-speed servo (pins 16/17)
+  - Peristaltic pump
+  - Outlet power relay module (relay 1 → pin 13)
+  - 7 V power adapter
+quiz:
+  - q: Which power-switch position powers the servo headers?
+    options: ['0', '1', '2', 'Any position']
+    answer: 2
+    explain: Position 1 powers the board and breadboard; position 2 also powers the servo ports.
+  - q: A device plugged into the relay's "normally OFF" outlet turns on when…
+    options: ['The module is unplugged', 'The board sets the relay control pin high', 'The board sets the relay pin low', 'Always']
+    answer: 1
+  - q: RH is 72 % and rh_threshold is 65 %. What should the fan (servo) do?
+    options: ['Stop (0°/s)', 'Spin at 360°/s', 'Rotate to 90°', 'Reverse']
+    answer: 1
+---
+
+## Meet the actuators
+
+### Servo motor
+
+The Parallax **Feedback 360° High-Speed Servo** combines a standard servo, a continuous-rotation servo, a high-speed servo and an encoder in one package.
+
+<Callout type="warning" title="Power it properly">
+Set the board's power switch to **position 2** and connect the servo to the servo header on **pins 16/17**, with the jumper set to **Vdd** (regulated 5 VDC). Also plug in a **7 V adapter** so the servo gets enough current.
+</Callout>
+
+![Servo motor connection](../../assets/images/learning-modules/Lab_7/image3.png)
+
+### Peristaltic pump
+
+A peristaltic pump squeezes a flexible tube against a circular casing. A rotating mechanism pushes fluid through the tube at a constant rate without the fluid ever touching the pump's moving parts.
+
+![Peristaltic pump schematic](../../assets/images/learning-modules/Lab_7/image50.jpeg)
+
+### Outlet power relay module
+
+The **EKM-Switch120** is a smart power cord that switches 120 VAC using a small DC control signal (3.3–60 VDC), so your microcontroller can safely turn mains-powered devices on and off.
+
+![Outlet power relay module](../../assets/images/learning-modules/Lab_7/image7.jpeg)
+
+| Outlet | Behaviour |
+| --- | --- |
+| **Always ON** | Powered whenever the module is powered |
+| **Normally OFF** | Turns **on** when the board switches the relay on |
+| **Normally ON** | Turns **off** when the board switches the relay on |
+
+Connect the relay module to the **relay 1** (pin 13) or **relay 2** (pin 12) socket on the green custom board mounted on the Activity Board.
+
+![Relay connection, view A](../../assets/images/learning-modules/Lab_7/image9.jpeg)
+
+![Relay connection, view B](../../assets/images/learning-modules/Lab_7/image10.jpeg)
+
+<Callout type="warning" title="Mains electricity">
+The relay switches 120 V AC. Never open the module, keep liquids away from outlets and always plug the pump into the correct outlet before powering on.
+</Callout>
+
+## The challenge
+
+Create a script that:
+
+1. Asks for a humidity threshold and stores it as `rh_threshold`.
+2. Asks for a soil moisture threshold and stores it as `moisture_threshold`.
+3. Reads RH (%) from the Temp/RH sensor on **pin 14** into `rh`.
+4. Reads soil moisture on **AD2** into `moisture` (voltage in hundredths of a volt, 0–500).
+5. Prints both readings.
+6. Acts on the readings:
+
+| Condition | Action |
+| --- | --- |
+| `rh > rh_threshold` | Spin the servo at **360°/s** (the "fan" vents humid air). Otherwise set speed to 0. |
+| `moisture < moisture_threshold` | Turn **on** the pump until soil moisture recovers. Otherwise turn it off. |
+
+Save it as `Lab7_YourInitials_actuators`.
+
+<SensorSim mode="lab7" title="Try it: fan & pump control" />
+
+## Blockly blocks you'll need
+
+### Servo motor
+
+![Servo initialize block](../../assets/images/learning-modules/Lab_7/image11.png)
+
+![Servo speed block](../../assets/images/learning-modules/Lab_7/image12.png)
+
+![Servo position block](../../assets/images/learning-modules/Lab_7/image13.png)
+
+![Servo status block](../../assets/images/learning-modules/Lab_7/image14.png)
+
+### Pump via relay
+
+Set **pin 13** (relay 1) **high** to turn the pump on:
+
+![Pump control block](../../assets/images/learning-modules/Lab_7/image15.png)
+
+## Code structure
+
+### Main block
+
+- `iteration = 1`
+- Get `rh_threshold` and `moisture_threshold` from the terminal.
+- In a *repeat forever* loop: print the iteration, call the four functions, pause 4000 ms, increment `iteration` and clear the screen.
+
+### Four functions
+
+| Function | Job |
+| --- | --- |
+| `rh_sensor` | Reads and prints RH |
+| `moisture_sensor` | Reads and prints soil moisture |
+| `servo_motor` | If `rh > rh_threshold` → speed 360°/s & print *"Fan is ON!"*; else speed 0 & *"Fan is OFF!"* |
+| `irrigation_pump` | If `moisture < moisture_threshold` → pin 13 high & *"The irrigation pump is ON!"*; else pin 13 low & *"…is OFF!"* |
+
+<Callout type="deliverable">
+Your program saved as `Lab7_YourInitials_actuators.svg`.
+</Callout>

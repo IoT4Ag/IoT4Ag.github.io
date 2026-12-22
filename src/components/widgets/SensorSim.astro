@@ -1,0 +1,552 @@
+---
+import Icon from '../Icon.astro';
+import { SIMS, type SimMode } from '../../lib/sims';
+
+interface Props {
+  mode: SimMode;
+  title?: string;
+  id?: string;
+}
+
+const { mode, title, id } = Astro.props;
+const cfg = SIMS[mode];
+const editable = cfg.thresholds.filter((t) => t.editable);
+---
+
+<section class="widget sim" data-sim={mode} id={id}>
+  <header class="widget-head">
+    <h3 class="widget-title"><Icon name="sliders-horizontal" /> {title ?? cfg.title}</h3>
+    <div class="sim-controls">
+      <button class="btn btn-sm btn-primary" type="button" data-sim-play aria-pressed="false">
+        <Icon name="play" size={16} class="i-play" /><Icon name="pause" size={16} class="i-pause" />
+        <span data-sim-play-label>Auto-run</span>
+      </button>
+      <button class="btn btn-sm sim-reset" type="button" data-sim-reset aria-label="Reset simulator">
+        <Icon name="rotate-ccw" size={16} />
+      </button>
+    </div>
+  </header>
+
+  <div class="widget-body sim-body">
+    <div class="sim-col">
+      <h4 class="sim-h"><Icon name="radio" size={16} /> Sense</h4>
+      <div class="sim-sensors">
+        {
+          cfg.sensors.map((s) => (
+            <div class="sensor" data-sensor={s.id}>
+              <div class="sensor-top">
+                <span class="sensor-icon">
+                  <Icon name={s.icon} size={18} />
+                </span>
+                <span class="sensor-label">{s.label}</span>
+                <span class="sensor-val">
+                  <b data-sensor-val>{s.value}</b> <small>{s.unit}</small>
+                </span>
+              </div>
+              <input type="range" min={s.min} max={s.max} step={s.step} value={s.value} data-sensor-input aria-label={s.label} />
+              <svg class="spark" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true">
+                <g data-spark-th />
+                <polyline data-spark-line points="" />
+              </svg>
+            </div>
+          ))
+        }
+      </div>
+
+      {
+        editable.length > 0 && (
+          <>
+            <h4 class="sim-h">
+              <Icon name="target" size={16} /> Set points (user input)
+            </h4>
+            <div class="sim-thresholds">
+              {editable.map((t) => (
+                <label class="th">
+                  <code>{t.varName}</code>
+                  <input class="input" type="number" value={t.value} data-th={t.id} />
+                </label>
+              ))}
+            </div>
+          </>
+        )
+      }
+    </div>
+
+    <div class="sim-col">
+      <h4 class="sim-h"><Icon name="zap" size={16} /> Act</h4>
+      <div class="sim-acts">
+        {
+          cfg.actuators.map((a) => (
+            <div class="act" data-act={a.id} data-kind={a.kind} style={a.color ? `--led:${a.color}` : undefined}>
+              <span class="act-tile">
+                <Icon name={a.icon} size={26} />
+                {a.kind === 'speaker' && (
+                  <span class="waves">
+                    <i />
+                    <i />
+                    <i />
+                  </span>
+                )}
+              </span>
+              <span class="act-info">
+                <span class="act-label">{a.label}</span>
+                <span class="act-detail" data-act-detail>
+                  —
+                </span>
+              </span>
+              <span class="act-pin">{a.pin}</span>
+              <span class="led" data-act-led />
+            </div>
+          ))
+        }
+      </div>
+      <h4 class="sim-h"><Icon name="terminal" size={16} /> Decide → print</h4>
+      <div class="terminal">
+        <div class="terminal-bar"><i></i><i></i><i></i><span>Serial terminal</span></div>
+        <div class="terminal-out" data-sim-out></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .sim-controls {
+    display: flex;
+    gap: 0.4rem;
+  }
+
+  .sim-reset {
+    --btn-bg: rgb(255 255 255 / 0.08);
+    --btn-fg: #fff;
+    --btn-border: rgb(255 255 255 / 0.2);
+  }
+
+  :global(.i-pause),
+  .sim.running :global(.i-play) {
+    display: none;
+  }
+
+  .sim.running :global(.i-pause) {
+    display: block;
+  }
+
+  .sim-body {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+  }
+
+  .sim-col {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    min-width: 0;
+  }
+
+  .sim-h {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin: 0.25rem 0 0;
+    font-size: 0.78rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .sim-sensors {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .sensor {
+    padding: 0.8rem 0.9rem 0.6rem;
+    border-radius: 12px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+  }
+
+  .sensor-top {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+  }
+
+  .sensor-icon {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    background: var(--navy-900);
+    color: var(--gold-400);
+  }
+
+  .sensor-label {
+    font-weight: 600;
+    font-size: 0.88rem;
+  }
+
+  .sensor-val {
+    margin-left: auto;
+    font-family: var(--font-mono);
+    white-space: nowrap;
+  }
+
+  .sensor-val b {
+    font-size: 1.15rem;
+  }
+
+  .sensor-val small {
+    color: var(--muted);
+  }
+
+  .spark {
+    width: 100%;
+    height: 34px;
+    overflow: visible;
+  }
+
+  .spark polyline {
+    fill: none;
+    stroke: var(--navy-600);
+    stroke-width: 1.6;
+    vector-effect: non-scaling-stroke;
+    stroke-linejoin: round;
+  }
+
+  :global(:root[data-theme='dark']) .spark polyline {
+    stroke: var(--gold-400);
+  }
+
+  .spark :global(line) {
+    stroke: var(--bad);
+    stroke-width: 1;
+    stroke-dasharray: 3 3;
+    vector-effect: non-scaling-stroke;
+    opacity: 0.8;
+  }
+
+  .sim-thresholds {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 0.6rem;
+  }
+
+  .th {
+    display: grid;
+    gap: 0.3rem;
+    font-size: 0.8rem;
+  }
+
+  .th code {
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+
+  .sim-acts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 0.6rem;
+  }
+
+  .act {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.7rem 0.8rem;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    transition:
+      border-color 0.25s,
+      background 0.25s;
+  }
+
+  .act.on {
+    border-color: color-mix(in srgb, var(--gold-500) 60%, transparent);
+    background: color-mix(in srgb, var(--gold-500) 9%, var(--surface));
+  }
+
+  .act-tile {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
+    background: var(--surface-2);
+    color: var(--muted);
+    flex-shrink: 0;
+    transition:
+      color 0.25s,
+      background 0.25s,
+      box-shadow 0.25s;
+  }
+
+  .act.on .act-tile {
+    color: var(--navy-900);
+    background: var(--gold-200);
+  }
+
+  .act[data-kind='fan'].on .act-tile :global(svg) {
+    animation: spin 0.8s linear infinite;
+  }
+
+  .act[data-kind='pump'].on .act-tile {
+    background: #bfe3ff;
+    color: #075985;
+  }
+
+  .act[data-kind='pump'].on .act-tile :global(svg) {
+    animation: float 0.9s ease-in-out infinite;
+  }
+
+  .act[data-kind='lamp'].on .act-tile {
+    background: #fff3b0;
+    box-shadow: 0 0 22px 4px rgb(255 205 58 / 0.65);
+  }
+
+  .act[data-kind='window'] .act-tile :global(svg) {
+    transition: transform 0.4s ease;
+  }
+
+  .act[data-kind='window'].on .act-tile :global(svg) {
+    transform: rotate(-35deg) translateY(-2px);
+  }
+
+  .act[data-kind='led'].on .act-tile {
+    background: color-mix(in srgb, var(--led) 22%, var(--surface));
+    color: var(--led);
+  }
+
+  .act[data-kind='led'].on .led {
+    animation: blink 0.6s steps(1) infinite;
+  }
+
+  .waves {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .waves i {
+    position: absolute;
+    inset: 6px;
+    border-radius: 50%;
+    border: 2px solid var(--gold-500);
+    opacity: 0;
+  }
+
+  .act.on .waves i {
+    animation: pulse-ring calc(1.6s - var(--level, 0.5) * 0.8s) ease-out infinite;
+  }
+
+  .act.on .waves i:nth-child(2) {
+    animation-delay: 0.3s;
+  }
+
+  .act.on .waves i:nth-child(3) {
+    animation-delay: 0.6s;
+  }
+
+  .act-info {
+    display: grid;
+    min-width: 0;
+  }
+
+  .act-label {
+    font-weight: 600;
+    font-size: 0.88rem;
+  }
+
+  .act-detail {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+
+  .act-pin {
+    margin-left: auto;
+    font: 600 0.7rem var(--font-mono);
+    padding: 0.15rem 0.4rem;
+    border-radius: 6px;
+    background: var(--surface-2);
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .act .led {
+    --led: #22c55e;
+  }
+
+  .act[data-kind='led'] .led {
+    --led: inherit;
+  }
+
+  .act.on .led {
+    background: var(--led, #22c55e);
+    box-shadow: 0 0 10px var(--led, #22c55e);
+  }
+
+  @media (max-width: 860px) {
+    .sim-body {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<script>
+  import { SIMS, stepSensors, type ActuatorState, type SimMode } from '../../lib/sims';
+
+  const HISTORY = 40;
+
+  document.querySelectorAll<HTMLElement>('[data-sim]').forEach((root) => {
+    const cfg = SIMS[root.dataset.sim as SimMode];
+    const out = root.querySelector<HTMLElement>('[data-sim-out]')!;
+    const playBtn = root.querySelector<HTMLButtonElement>('[data-sim-play]')!;
+    const playLabel = root.querySelector<HTMLElement>('[data-sim-play-label]')!;
+
+    const initial = () => Object.fromEntries(cfg.sensors.map((s) => [s.id, s.value]));
+    let values: Record<string, number> = initial();
+    const thresholds: Record<string, number> = Object.fromEntries(cfg.thresholds.map((t) => [t.id, t.value]));
+    const history: Record<string, number[]> = Object.fromEntries(cfg.sensors.map((s) => [s.id, [s.value]]));
+    let iteration = 1;
+    let t = 0;
+    let timer: number | undefined;
+    let lines: string[] = [];
+
+    const sensorEls = new Map(
+      cfg.sensors.map((s) => {
+        const el = root.querySelector<HTMLElement>(`[data-sensor="${s.id}"]`)!;
+        return [
+          s.id,
+          {
+            input: el.querySelector<HTMLInputElement>('[data-sensor-input]')!,
+            val: el.querySelector<HTMLElement>('[data-sensor-val]')!,
+            line: el.querySelector<SVGPolylineElement>('[data-spark-line]')!,
+            th: el.querySelector<SVGGElement>('[data-spark-th]')!,
+          },
+        ];
+      }),
+    );
+
+    const fmt = (id: string, v: number) => {
+      const s = cfg.sensors.find((x) => x.id === id)!;
+      return s.step < 1 ? v.toFixed(1) : String(Math.round(v));
+    };
+
+    const yFor = (id: string, v: number) => {
+      const s = cfg.sensors.find((x) => x.id === id)!;
+      return 26 - ((v - s.min) / (s.max - s.min)) * 24;
+    };
+
+    function drawSparks() {
+      for (const s of cfg.sensors) {
+        const els = sensorEls.get(s.id)!;
+        const h = history[s.id];
+        const n = Math.max(h.length - 1, 1);
+        els.line.setAttribute('points', h.map((v, i) => `${(i / n) * 100},${yFor(s.id, v).toFixed(2)}`).join(' '));
+        els.th.innerHTML = cfg.thresholds
+          .filter((th) => th.sensor === s.id)
+          .map((th) => {
+            const y = yFor(s.id, thresholds[th.id]).toFixed(2);
+            return `<line x1="0" x2="100" y1="${y}" y2="${y}" />`;
+          })
+          .join('');
+      }
+    }
+
+    function render(print: boolean) {
+      const acts = cfg.decide(values, thresholds);
+      for (const s of cfg.sensors) {
+        const els = sensorEls.get(s.id)!;
+        els.val.textContent = fmt(s.id, values[s.id]);
+        if (document.activeElement !== els.input) {
+          els.input.value = String(values[s.id]);
+          els.input.style.setProperty('--fill', `${((values[s.id] - s.min) / (s.max - s.min)) * 100}%`);
+        }
+      }
+      for (const a of cfg.actuators) {
+        const el = root.querySelector<HTMLElement>(`[data-act="${a.id}"]`)!;
+        const st: ActuatorState = acts[a.id];
+        el.classList.toggle('on', st.on);
+        el.querySelector<HTMLElement>('[data-act-detail]')!.textContent = st.detail;
+        if (st.level !== undefined) el.style.setProperty('--level', String(st.level));
+      }
+      drawSparks();
+      if (print) {
+        lines = [...lines, ...cfg.print(values, acts, iteration), ''].slice(-60);
+        out.innerHTML = lines.join('\n');
+        out.scrollTop = out.scrollHeight;
+        iteration += 1;
+      }
+      return acts;
+    }
+
+    function pushHistory() {
+      for (const s of cfg.sensors) {
+        history[s.id] = [...history[s.id], values[s.id]].slice(-HISTORY);
+      }
+    }
+
+    function tick() {
+      const acts = cfg.decide(values, thresholds);
+      t += 1;
+      values = stepSensors(cfg, values, acts, t);
+      pushHistory();
+      render(true);
+    }
+
+    function setRunning(on: boolean) {
+      if (on && timer === undefined) {
+        timer = window.setInterval(tick, 750);
+      } else if (!on && timer !== undefined) {
+        clearInterval(timer);
+        timer = undefined;
+      }
+      root.classList.toggle('running', on);
+      playBtn.setAttribute('aria-pressed', String(on));
+      playLabel.textContent = on ? 'Pause' : 'Auto-run';
+    }
+
+    for (const s of cfg.sensors) {
+      const els = sensorEls.get(s.id)!;
+      els.input.addEventListener('input', () => {
+        values[s.id] = Number(els.input.value);
+        render(false);
+      });
+      els.input.addEventListener('change', () => {
+        pushHistory();
+        render(true);
+      });
+    }
+
+    root.querySelectorAll<HTMLInputElement>('[data-th]').forEach((inp) => {
+      inp.addEventListener('input', () => {
+        const v = Number(inp.value);
+        if (Number.isFinite(v)) thresholds[inp.dataset.th!] = v;
+        render(false);
+      });
+    });
+
+    playBtn.addEventListener('click', () => setRunning(timer === undefined));
+
+    root.querySelector('[data-sim-reset]')!.addEventListener('click', () => {
+      setRunning(false);
+      values = initial();
+      for (const s of cfg.sensors) history[s.id] = [s.value];
+      iteration = 1;
+      t = 0;
+      lines = [];
+      render(true);
+    });
+
+    const io = new IntersectionObserver((entries) => {
+      if (!entries[0].isIntersecting) setRunning(false);
+    });
+    io.observe(root);
+
+    render(true);
+  });
+</script>

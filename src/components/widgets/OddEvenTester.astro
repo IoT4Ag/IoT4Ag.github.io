@@ -1,0 +1,159 @@
+---
+import Icon from '../Icon.astro';
+---
+
+<section class="widget odd-even" data-odd-even>
+  <header class="widget-head">
+    <h3 class="widget-title"><Icon name="terminal" /> Try the logic: odd or even?</h3>
+    <span class="widget-badge">Interactive</span>
+  </header>
+  <div class="widget-body oe-grid">
+    <div class="oe-controls">
+      <div class="field">
+        <label for="oe-input">Terminal receive → <code>number</code></label>
+        <input id="oe-input" class="input" type="number" value="7" step="1" data-oe-input />
+      </div>
+      <div class="oe-flow" aria-live="polite">
+        <div class="oe-block">
+          <span class="oe-tag">math</span>
+          <span><b data-oe-n>7</b> remainder ÷ 2 = <b data-oe-r>1</b></span>
+        </div>
+        <div class="oe-arrow"><Icon name="chevron-down" size={18} /></div>
+        <div class="oe-block">
+          <span class="oe-tag">if</span>
+          <span>remainder = 0 ?</span>
+        </div>
+        <div class="oe-branches">
+          <div class="oe-branch" data-oe-even>
+            <span class="oe-tag ok">true</span> EVEN
+          </div>
+          <div class="oe-branch" data-oe-odd>
+            <span class="oe-tag bad">false</span> ODD
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="terminal">
+      <div class="terminal-bar"><i></i><i></i><i></i><span>Serial terminal</span></div>
+      <div class="terminal-out" data-oe-out></div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .oe-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem;
+  }
+
+  .oe-controls {
+    display: grid;
+    gap: 1rem;
+    align-content: start;
+  }
+
+  .oe-flow {
+    display: grid;
+    gap: 0.4rem;
+  }
+
+  .oe-block,
+  .oe-branch {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.6rem 0.8rem;
+    border-radius: 10px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    font-family: var(--font-mono);
+    font-size: 0.88rem;
+  }
+
+  .oe-arrow {
+    display: grid;
+    place-items: center;
+    color: var(--muted);
+  }
+
+  .oe-tag {
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 0.15rem 0.45rem;
+    border-radius: 6px;
+    background: var(--navy-900);
+    color: var(--gold-400);
+  }
+
+  .oe-tag.ok {
+    background: var(--ok);
+    color: #fff;
+  }
+
+  .oe-tag.bad {
+    background: var(--bad);
+    color: #fff;
+  }
+
+  .oe-branches {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+  }
+
+  .oe-branch {
+    opacity: 0.4;
+    transition:
+      opacity 0.2s,
+      transform 0.2s,
+      border-color 0.2s;
+  }
+
+  .oe-branch.active {
+    opacity: 1;
+    transform: scale(1.03);
+    border-color: var(--gold-500);
+    box-shadow: 0 0 0 3px var(--ring);
+  }
+
+  @media (max-width: 720px) {
+    .oe-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-odd-even]').forEach((root) => {
+    const input = root.querySelector<HTMLInputElement>('[data-oe-input]')!;
+    const out = root.querySelector<HTMLElement>('[data-oe-out]')!;
+    const nEl = root.querySelector<HTMLElement>('[data-oe-n]')!;
+    const rEl = root.querySelector<HTMLElement>('[data-oe-r]')!;
+    const even = root.querySelector<HTMLElement>('[data-oe-even]')!;
+    const odd = root.querySelector<HTMLElement>('[data-oe-odd]')!;
+    const lines: string[] = [];
+
+    const run = (log: boolean) => {
+      const n = Math.trunc(Number(input.value) || 0);
+      const r = Math.abs(n % 2);
+      nEl.textContent = String(n);
+      rEl.textContent = String(r);
+      even.classList.toggle('active', r === 0);
+      odd.classList.toggle('active', r !== 0);
+      if (!log) return;
+      lines.push(
+        `<span class="t-dim">Enter a number:</span> <span class="t-in">${n}</span>`,
+        r === 0 ? `<span class="t-ok">This is an EVEN number!</span>` : `<span class="t-warn">This is an ODD number!</span>`,
+        '',
+      );
+      out.innerHTML = lines.slice(-15).join('\n');
+      out.scrollTop = out.scrollHeight;
+    };
+
+    input.addEventListener('input', () => run(false));
+    input.addEventListener('change', () => run(true));
+    run(true);
+  });
+</script>

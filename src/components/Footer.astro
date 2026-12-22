@@ -1,0 +1,185 @@
+---
+import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
+import logo from '../assets/images/logos/Home_Page_Logo.png';
+import { SITE, url } from '../lib/site';
+
+const year = new Date().getFullYear();
+
+const columns = [
+  {
+    title: 'Learn',
+    links: [
+      { label: 'All labs', href: '/labs' },
+      { label: 'Start with Lab 1', href: '/labs/lab-01' },
+      { label: 'Capstone: Smart Pot', href: '/labs/lab-10' },
+      { label: 'Interactive playground', href: '/playground' },
+    ],
+  },
+  {
+    title: 'Hardware',
+    links: [
+      { label: 'Board explorer', href: '/hardware#explorer' },
+      { label: 'Sensors & actuators', href: '/hardware#parts' },
+      { label: 'Custom green board', href: '/hardware#green-board' },
+      { label: 'Wi-Fi module', href: '/hardware#wifi' },
+    ],
+  },
+  {
+    title: 'Course',
+    links: [
+      { label: 'About & team', href: '/about' },
+      { label: 'Resources', href: '/resources' },
+      { label: 'FAQ', href: '/faq' },
+    ],
+  },
+];
+---
+
+<footer class="site-footer">
+  <div class="footer-glow" aria-hidden="true"></div>
+  <div class="container footer-grid">
+    <div class="footer-brand">
+      <a class="brand" href={url('/')}>
+        <Image src={logo} alt="" width={48} height={48} />
+        <span>{SITE.name}</span>
+      </a>
+      <p>{SITE.description}</p>
+      <div class="footer-social">
+        <a class="btn btn-sm footer-btn" href={SITE.repo} target="_blank" rel="noopener">
+          <Icon name="github" size={16} /> Source on GitHub
+        </a>
+        <a class="btn btn-sm footer-btn" href={`${SITE.repo}/issues/new`} target="_blank" rel="noopener">
+          <Icon name="circle-help" size={16} /> Report an issue
+        </a>
+      </div>
+    </div>
+    {
+      columns.map((col) => (
+        <div class="footer-col">
+          <h3>{col.title}</h3>
+          <ul>
+            {col.links.map((l) => (
+              <li>
+                <a href={url(l.href)}>{l.label}</a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))
+    }
+  </div>
+  <div class="container footer-bottom">
+    <span>© {year} The Regents of the University of California, Davis campus.</span>
+    <span>{SITE.org}</span>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    position: relative;
+    overflow: hidden;
+    margin-top: auto;
+    background: var(--navy-950);
+    color: rgb(255 255 255 / 0.72);
+    padding-top: 4rem;
+    border-top: 4px solid var(--aggie-gold);
+  }
+
+  .footer-glow {
+    position: absolute;
+    width: 600px;
+    height: 600px;
+    right: -200px;
+    top: -300px;
+    background: radial-gradient(circle, rgb(255 191 0 / 0.12), transparent 65%);
+    pointer-events: none;
+  }
+
+  .footer-grid {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1.6fr repeat(3, 1fr);
+    gap: 2.5rem;
+    padding-bottom: 3rem;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7rem;
+    color: #fff;
+    text-decoration: none;
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+  }
+
+  .footer-brand p {
+    max-width: 380px;
+    font-size: 0.93rem;
+  }
+
+  .footer-social {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1.25rem;
+  }
+
+  .footer-btn {
+    --btn-bg: rgb(255 255 255 / 0.06);
+    --btn-fg: #fff;
+    --btn-border: rgb(255 255 255 / 0.14);
+  }
+
+  .footer-col h3 {
+    color: var(--gold-400);
+    font-size: 0.8rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+
+  .footer-col ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 0.6rem;
+  }
+
+  .footer-col a {
+    color: rgb(255 255 255 / 0.78);
+    text-decoration: none;
+    font-size: 0.94rem;
+  }
+
+  .footer-col a:hover {
+    color: #fff;
+    text-decoration: underline;
+  }
+
+  .footer-bottom {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-block: 1.4rem;
+    border-top: 1px solid rgb(255 255 255 / 0.1);
+    font-size: 0.82rem;
+    color: rgb(255 255 255 / 0.55);
+  }
+
+  @media (max-width: 860px) {
+    .footer-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .footer-brand {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

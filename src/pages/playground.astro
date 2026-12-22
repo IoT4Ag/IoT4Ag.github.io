@@ -1,0 +1,175 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import SensorSim from '../components/widgets/SensorSim.astro';
+import FitStudio from '../components/widgets/FitStudio.astro';
+import DashboardDemo from '../components/widgets/DashboardDemo.astro';
+import TempConverter from '../components/widgets/TempConverter.astro';
+import OddEvenTester from '../components/widgets/OddEvenTester.astro';
+import PasswordSim from '../components/widgets/PasswordSim.astro';
+import { url } from '../lib/site';
+
+const sections = [
+  { id: 'greenhouse', icon: 'sprout', label: 'Smart pot' },
+  { id: 'control', icon: 'thermometer', label: 'Control loops' },
+  { id: 'calibration', icon: 'chart-scatter', label: 'Calibration & accuracy' },
+  { id: 'dashboard', icon: 'chart-line', label: 'Dashboard' },
+  { id: 'logic', icon: 'blocks', label: 'Programming logic' },
+];
+---
+
+<BaseLayout title="Playground" description="Interactive simulators for sensors, control loops, sensor calibration and data dashboards. Experiment right in your browser, no hardware needed.">
+  <section class="page-hero">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href={url('/')}>Home</a>
+        <Icon name="chevron-right" size={14} />
+        <span>Playground</span>
+      </nav>
+      <span class="eyebrow"><Icon name="gamepad-2" size={16} /> No hardware required</span>
+      <h1>The playground</h1>
+      <p class="lead">
+        Every simulator from the labs in one place. Drag sliders, change thresholds and watch the logic react, so you can build intuition before (or
+        after) you wire the real thing.
+      </p>
+      <div class="jump">
+        {
+          sections.map((s) => (
+            <a href={`#${s.id}`}>
+              <Icon name={s.icon} size={15} /> {s.label}
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section-tight" id="greenhouse">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow"><Icon name="sprout" size={16} /> Capstone simulator</span>
+        <h2>Smart pot</h2>
+        <p class="lead">
+          Temperature drives a fan, soil moisture drives a pump and light drives a grow lamp. Press <strong>Auto-run</strong> to watch the environment
+          drift and the controller respond. <a href={url('/labs/lab-10')}>Build it in Lab 10 →</a>
+        </p>
+      </div>
+      <SensorSim mode="smartpot" id="pg-smartpot" />
+    </div>
+  </section>
+
+  <section class="section-tight alt" id="control">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow"><Icon name="thermometer" size={16} /> If / else in action</span>
+        <h2>Control loops</h2>
+        <p class="lead">The same sense → decide → act pattern, from a single LED to multiple actuators.</p>
+      </div>
+      <div class="stack">
+        <SensorSim mode="thermostat" id="pg-thermo" />
+        <SensorSim mode="distance" id="pg-distance" />
+        <div class="duo">
+          <SensorSim mode="lab6" id="pg-lab6" />
+          <SensorSim mode="lab7" id="pg-lab7" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-tight" id="calibration">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow"><Icon name="chart-scatter" size={16} /> Data analysis</span>
+        <h2>Calibration & accuracy</h2>
+        <p class="lead">Fit a line through measurements, read R² and RMSE, and turn a raw sensor reading into physical units.</p>
+      </div>
+      <div class="stack">
+        <FitStudio mode="accuracy" />
+        <FitStudio mode="calibration" />
+      </div>
+    </div>
+  </section>
+
+  <section class="section-tight alt" id="dashboard">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow"><Icon name="chart-line" size={16} /> Visualize</span>
+        <h2>Live dashboard</h2>
+        <p class="lead">Stream simulated readings, or drop in a CSV logged by your own board.</p>
+      </div>
+      <DashboardDemo />
+    </div>
+  </section>
+
+  <section class="section-tight" id="logic">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow"><Icon name="blocks" size={16} /> Fundamentals</span>
+        <h2>Programming logic</h2>
+        <p class="lead">Small widgets that mirror the first programs you'll write in BlocklyProp.</p>
+      </div>
+      <div class="trio">
+        <OddEvenTester />
+        <TempConverter />
+        <PasswordSim />
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .jump {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1.5rem;
+  }
+
+  .jump a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.45rem 0.9rem;
+    border-radius: 999px;
+    border: 1px solid rgb(255 255 255 / 0.2);
+    color: #fff;
+    text-decoration: none;
+    font-size: 0.88rem;
+    font-weight: 550;
+    background: rgb(255 255 255 / 0.05);
+  }
+
+  .jump a:hover {
+    border-color: var(--gold-400);
+    color: var(--gold-400);
+  }
+
+  .alt {
+    background: var(--surface-2);
+    border-block: 1px solid var(--border);
+  }
+
+  .stack {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  .duo {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 480px), 1fr));
+    gap: 1.5rem;
+  }
+
+  .trio {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+    gap: 1.5rem;
+    align-items: start;
+  }
+
+  .stack :global(.widget),
+  .duo :global(.widget),
+  .trio :global(.widget) {
+    margin: 0;
+  }
+</style>

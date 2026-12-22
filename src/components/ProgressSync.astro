@@ -1,0 +1,31 @@
+---
+/** Marks `[data-lab-card]` elements as completed and fills `[data-progress-*]` counters on the page. */
+---
+
+<script>
+  import { onProgress } from '../lib/progress';
+
+  onProgress((done) => {
+    const cards = [...document.querySelectorAll<HTMLElement>('[data-lab-card]')];
+    cards.forEach((c) => c.classList.toggle('is-done', done.has(c.dataset.labCard!)));
+
+    const ids = [...new Set(cards.map((c) => c.dataset.labCard!))];
+    const total = Number(document.querySelector<HTMLElement>('[data-progress-total]')?.dataset.progressTotal ?? ids.length);
+    const count = ids.filter((id) => done.has(id)).length;
+    const pct = total ? Math.round((count / total) * 100) : 0;
+
+    document.querySelectorAll<HTMLElement>('[data-progress-count]').forEach((el) => (el.textContent = String(count)));
+    document.querySelectorAll<HTMLElement>('[data-progress-pct]').forEach((el) => (el.textContent = `${pct}%`));
+    document.querySelectorAll<HTMLElement>('[data-progress-bar]').forEach((el) => (el.style.width = `${pct}%`));
+
+    const next = ids.find((id) => !done.has(id));
+    document.querySelectorAll<HTMLAnchorElement>('[data-progress-next]').forEach((a) => {
+      const card = cards.find((c) => c.dataset.labCard === next);
+      if (card) {
+        a.href = card.getAttribute('href')!;
+        const label = a.querySelector('[data-progress-next-label]');
+        if (label) label.textContent = count ? 'Continue learning' : 'Start with Lab 1';
+      }
+    });
+  });
+</script>

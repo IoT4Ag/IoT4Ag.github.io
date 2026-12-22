@@ -1,0 +1,632 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import BoardExplorer from '../components/widgets/BoardExplorer.astro';
+import boardPhoto from '../assets/images/hardware/board.png';
+import greenSchematic from '../assets/images/hardware/custom_board.jpg';
+import greenAttached from '../assets/images/hardware/custom_board_attached.png';
+import wifi from '../assets/images/hardware/wifi.png';
+import wifiWiring from '../assets/images/hardware/wiring-Wifi-ABWX.png';
+import { url } from '../lib/site';
+
+const parts = [
+  { icon: 'thermometer', name: 'Temp / RH sensor (DHT22)', kind: 'Sensor', measures: 'Air temperature & relative humidity', port: 'Pin 14 (TEMP RH socket)', note: 'Digital, values reported ×10', labs: ['lab-04', 'lab-07', 'lab-09', 'lab-10'] },
+  { icon: 'sun', name: 'PAR sensor', kind: 'Sensor', measures: 'Photosynthetic light (400–700 nm)', port: 'AD3', note: 'Analog, needs calibration', labs: ['lab-06', 'lab-08b', 'lab-10'] },
+  { icon: 'sprout', name: 'Soil moisture sensor', kind: 'Sensor', measures: 'Water content of the soil', port: 'AD2 (General socket, 5V)', note: 'Analog voltage 0–5 V', labs: ['lab-06', 'lab-07', 'lab-10'] },
+  { icon: 'ruler', name: 'Laser ping rangefinder', kind: 'Sensor', measures: 'Distance (time of flight, light)', port: 'Pin 15 (Ping socket)', note: 'Near-infrared optical', labs: ['lab-05', 'lab-08a'] },
+  { icon: 'audio-lines', name: 'Ultrasonic sensor', kind: 'Sensor', measures: 'Distance (sound echo, 3 cm–3 m)', port: 'Pin 7 (General socket)', note: 'Jumpers on 5V & P7', labs: ['lab-08a'] },
+  { icon: 'cog', name: 'Feedback 360° servo', kind: 'Actuator', measures: 'Rotation: fan or window', port: 'Pins 16/17 (servo header)', note: 'Power switch on 2, 7 V adapter', labs: ['lab-07', 'lab-10'] },
+  { icon: 'droplets', name: 'Peristaltic pump', kind: 'Actuator', measures: 'Irrigation, constant flow', port: 'Relay 1 → pin 13', note: 'Mains powered via relay', labs: ['lab-07', 'lab-10'] },
+  { icon: 'plug', name: 'Outlet power relay', kind: 'Actuator', measures: 'Switches 120 VAC devices', port: 'Relay 1 (P13) / Relay 2 (P12)', note: 'Always ON / Normally ON / Normally OFF', labs: ['lab-07', 'lab-10'] },
+  { icon: 'volume-2', name: 'Speaker / audio', kind: 'Actuator', measures: 'Plays WAV files from SD', port: 'A/V jack', note: 'Volume 0–10', labs: ['lab-05'] },
+  { icon: 'wifi', name: 'WX Wi-Fi module', kind: 'Communication', measures: 'Wireless programming & web pages', port: 'WX socket', note: 'ESP8266 based', labs: ['lab-09'] },
+];
+
+const specs = [
+  ['Microcontroller', '8-core Propeller P8X32A, 64 KB EEPROM, 5 MHz crystal'],
+  ['Power', '6–24 VDC barrel jack (Rev B/C) or 5 V from USB'],
+  ['Regulators', 'Independent 3.3 V and 5 V switching, 1.8 A each'],
+  ['Analog', 'Four 12-bit A/D inputs, two D/A outputs'],
+  ['Storage', 'microSD card slot for data logging & WAV files'],
+  ['Communication', 'USB mini-B; wireless module socket'],
+  ['Dimensions', '4.0 × 3.05 × 0.625 in (10.16 × 7.75 × 1.59 cm)'],
+  ['Operating temp.', '32 to 158 °F (0 to 70 °C)'],
+];
+
+const switchPositions = [
+  { pos: '0', text: 'Removes power from all power pin connections.' },
+  { pos: '1', text: 'Powers the board and breadboard pins, but not the six servo headers.' },
+  { pos: '2', text: 'Powers the breadboard pins and the servo headers. Use this for motors.' },
+];
+---
+
+<BaseLayout title="Hardware" description="Interactive guide to the Parallax Propeller Activity Board WX, the sensors and actuators used in the labs, the custom green board and the Wi-Fi module.">
+  <section class="page-hero">
+    <div class="container hw-hero">
+      <div>
+        <nav class="breadcrumbs" aria-label="Breadcrumb">
+          <a href={url('/')}>Home</a>
+          <Icon name="chevron-right" size={14} />
+          <span>Hardware</span>
+        </nav>
+        <span class="eyebrow"><Icon name="cpu" size={16} /> Hardware guide</span>
+        <h1>Know your board</h1>
+        <p class="lead">
+          Every lab runs on the Parallax Propeller Activity Board WX. Explore it part by part, meet the sensors and actuators you'll use, and set up
+          the Wi-Fi module.
+        </p>
+        <div class="jump">
+          <a href="#explorer">Board explorer</a>
+          <a href="#parts">Sensors & actuators</a>
+          <a href="#green-board">Green board</a>
+          <a href="#wifi">Wi-Fi module</a>
+        </div>
+      </div>
+      <Image src={boardPhoto} alt="Parallax Propeller Activity Board WX" class="hero-board" width={300} data-zoomable />
+    </div>
+  </section>
+
+  <section class="section-tight" id="explorer">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow"><Icon name="mouse-pointer-click" size={16} /> Interactive</span>
+        <h2>Board explorer</h2>
+        <p class="lead">Hover or tap any part to learn what it does. Then switch to <strong>Find the part</strong> and test yourself.</p>
+      </div>
+      <BoardExplorer />
+    </div>
+  </section>
+
+  <section class="section-tight">
+    <div class="container two-col">
+      <div class="card">
+        <h3 class="card-title"><Icon name="layers" size={20} /> Specifications</h3>
+        <table class="spec-table">
+          <tbody>
+            {
+              specs.map(([k, v]) => (
+                <tr>
+                  <th>{k}</th>
+                  <td>{v}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h3 class="card-title"><Icon name="zap" size={20} /> Power options & the 3-position switch</h3>
+        <p class="muted">
+          Power the board from <strong>USB</strong> (up to ~500 mA) while programming, or from a <strong>6–9 V battery pack or adapter</strong>
+          (at least 1 A) when untethered or driving motors.
+        </p>
+        <div class="switch" data-switch>
+          <div class="switch-track" role="radiogroup" aria-label="Power switch position">
+            {
+              switchPositions.map((s, i) => (
+                <button type="button" role="radio" class:list={['switch-pos', { active: i === 1 }]} data-pos={i} aria-checked={i === 1 ? 'true' : 'false'}>
+                  {s.pos}
+                </button>
+              ))
+            }
+          </div>
+          <p class="switch-text" data-switch-text>{switchPositions[1].text}</p>
+        </div>
+        <ul class="mini-list">
+          <li><Icon name="check" size={16} /> Integrated solderless breadboard for quick prototyping</li>
+          <li><Icon name="check" size={16} /> Six servo headers with power-select jumpers</li>
+          <li><Icon name="check" size={16} /> Kickstart wiring diagrams adapt with minor pin changes</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-tight parts-section" id="parts">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow"><Icon name="package" size={16} /> Components</span>
+        <h2>Sensors & actuators</h2>
+        <p class="lead">Everything you'll connect over the course, with where it plugs in and which labs use it.</p>
+      </div>
+      <div class="parts-grid">
+        {
+          parts.map((p) => (
+            <article class="part-card card-hover" data-kind={p.kind}>
+              <div class="part-top">
+                <span class="icon-tile">
+                  <Icon name={p.icon} size={22} />
+                </span>
+                <span class="part-kind">{p.kind}</span>
+              </div>
+              <h3>{p.name}</h3>
+              <dl>
+                <dt>Does</dt>
+                <dd>{p.measures}</dd>
+                <dt>Connects</dt>
+                <dd>
+                  <code>{p.port}</code>
+                </dd>
+                <dt>Note</dt>
+                <dd>{p.note}</dd>
+              </dl>
+              <div class="part-labs">
+                {p.labs.map((l) => (
+                  <a href={url(`/labs/${l}`)}>Lab {l.replace('lab-', '').replace(/^0/, '').toUpperCase()}</a>
+                ))}
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section-tight" id="green-board">
+    <div class="container two-col align-center">
+      <div>
+        <span class="eyebrow"><Icon name="wrench" size={16} /> Custom hardware</span>
+        <h2>The custom green board</h2>
+        <p class="lead">
+          A custom shield designed in our lab that attaches directly to the Activity Board. It pre-wires common sensors and relay outputs so you can
+          focus on programming instead of wiring.
+        </p>
+        <ul class="mini-list">
+          <li><Icon name="check" size={16} /> <span><strong>Simplified connections</strong> for temperature/RH, PAR and soil moisture sensors</span></li>
+          <li><Icon name="check" size={16} /> <span><strong>Relay sockets</strong>: relay 1 on pin 13, relay 2 on pin 12</span></li>
+          <li><Icon name="check" size={16} /> <span><strong>Plug-and-play</strong> and compatible with existing Parallax tutorials</span></li>
+          <li><Icon name="check" size={16} /> <span><strong>Standardized</strong> connection points for consistent lab setups</span></li>
+        </ul>
+        <h3 class="sub">Getting started</h3>
+        <ol class="mini-steps">
+          <li><strong>Attach:</strong> carefully align and seat the green board on the Activity Board.</li>
+          <li><strong>Check power:</strong> verify power connections before first use.</li>
+          <li><strong>Pin mapping:</strong> follow each lab's pin assignments.</li>
+          <li><strong>Test:</strong> run a simple program before starting a lab.</li>
+        </ol>
+      </div>
+      <div class="img-stack">
+        <figure>
+          <Image src={greenAttached} alt="Green board attached to the Activity Board" widths={[500, 900]} sizes="(max-width: 900px) 100vw, 560px" data-zoomable />
+          <figcaption>Attached to the Activity Board WX</figcaption>
+        </figure>
+        <figure>
+          <Image src={greenSchematic} alt="Green board schematic" widths={[500, 900]} sizes="(max-width: 900px) 100vw, 560px" data-zoomable />
+          <figcaption>Schematic</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-tight wifi-section" id="wifi">
+    <div class="container two-col align-center">
+      <div class="img-stack">
+        <figure>
+          <Image src={wifi} alt="Parallax WX Wi-Fi module" widths={[400, 700]} sizes="(max-width: 900px) 100vw, 520px" data-zoomable />
+          <figcaption>Parallax WX Wi-Fi module</figcaption>
+        </figure>
+        <figure>
+          <Image src={wifiWiring} alt="Wi-Fi module seated on the Activity Board WX" widths={[400, 700]} sizes="(max-width: 900px) 100vw, 520px" data-zoomable />
+          <figcaption>Module seated in its socket</figcaption>
+        </figure>
+      </div>
+      <div>
+        <span class="eyebrow"><Icon name="wifi" size={16} /> Connectivity</span>
+        <h2>Adding Wi-Fi</h2>
+        <p class="lead">The WX module unlocks wireless programming and web dashboards that talk to your Propeller in real time.</p>
+        <h3 class="sub">Install the module</h3>
+        <ol class="mini-steps">
+          <li>Download the latest firmware from the <a href="https://www.parallax.com/downloads/parallax-wi-fi-module-firmware-and-example-files" target="_blank" rel="noopener">Parallax Wi-Fi module page ↗</a> and unzip it.</li>
+          <li>Set the power switch to <strong>0</strong>.</li>
+          <li>Orient the module so the corners with <strong>white triangles</strong> face left.</li>
+          <li>Line up the pins and press down firmly until it seats in the socket.</li>
+        </ol>
+        <h3 class="sub">Then</h3>
+        <div class="tag-flow">
+          {
+            ['Join the module’s Wi-Fi', 'Update firmware', 'Configure communication', 'Program over Wi-Fi', 'Load a test page', 'Propeller ↔ webpage', 'Join another network'].map((s, i) => (
+              <span>
+                <b>{i + 1}</b> {s}
+              </span>
+            ))
+          }
+        </div>
+        <a class="btn btn-navy" href={url('/labs/lab-09')}>See it in Lab 9 <Icon name="arrow-right" size={17} /></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-tight">
+    <div class="container">
+      <div class="card resources-card">
+        <h3 class="card-title"><Icon name="book-open" size={20} /> Official references</h3>
+        <div class="link-grid">
+          <a href="https://learn.parallax.com/support/reference/using-propeller-activity-board" target="_blank" rel="noopener">Activity Board guide <Icon name="external-link" size={14} /></a>
+          <a href="https://www.parallax.com/search/?q=32912" target="_blank" rel="noopener">Activity Board WX product page <Icon name="external-link" size={14} /></a>
+          <a href="https://learn.parallax.com/tutorials/language/blocklyprop" target="_blank" rel="noopener">BlocklyProp tutorials <Icon name="external-link" size={14} /></a>
+          <a href="http://learn.parallax.com/propeller-c-tutorials" target="_blank" rel="noopener">Propeller C tutorials <Icon name="external-link" size={14} /></a>
+          <a href="http://learn.parallax.com/tutorials/activitybot" target="_blank" rel="noopener">ActivityBot robot tutorials <Icon name="external-link" size={14} /></a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .hw-hero {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 2.5rem;
+    align-items: center;
+  }
+
+  .hw-hero :global(.hero-board) {
+    width: 300px;
+    height: auto;
+    border-radius: 18px;
+    transform: rotate(-4deg);
+    box-shadow: 0 30px 60px -20px rgb(0 0 0 / 0.6);
+    cursor: zoom-in;
+    animation: float 7s ease-in-out infinite;
+  }
+
+  .jump {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1.5rem;
+  }
+
+  .jump a {
+    padding: 0.45rem 0.9rem;
+    border-radius: 999px;
+    border: 1px solid rgb(255 255 255 / 0.2);
+    color: #fff;
+    text-decoration: none;
+    font-size: 0.88rem;
+    font-weight: 550;
+    background: rgb(255 255 255 / 0.05);
+  }
+
+  .jump a:hover {
+    border-color: var(--gold-400);
+    color: var(--gold-400);
+  }
+
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2.5rem;
+  }
+
+  .two-col.align-center {
+    align-items: center;
+  }
+
+  .card-title {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-size: 1.15rem;
+    margin-bottom: 1rem;
+  }
+
+  .card-title :global(svg) {
+    color: var(--gold-600);
+  }
+
+  .spec-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+  }
+
+  .spec-table th {
+    text-align: left;
+    padding: 0.6rem 1rem 0.6rem 0;
+    color: var(--muted);
+    font-weight: 600;
+    white-space: nowrap;
+    vertical-align: top;
+  }
+
+  .spec-table td {
+    padding: 0.6rem 0;
+  }
+
+  .spec-table tr + tr th,
+  .spec-table tr + tr td {
+    border-top: 1px solid var(--border);
+  }
+
+  .switch {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem;
+    margin: 1rem 0;
+    border-radius: 14px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+  }
+
+  .switch-track {
+    display: flex;
+    padding: 4px;
+    border-radius: 12px;
+    background: var(--navy-900);
+    flex-shrink: 0;
+  }
+
+  .switch-pos {
+    width: 40px;
+    height: 36px;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: rgb(255 255 255 / 0.6);
+    font: 700 1rem var(--font-mono);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .switch-pos.active {
+    background: var(--gold-500);
+    color: var(--navy-950);
+    box-shadow: 0 4px 12px rgb(255 191 0 / 0.4);
+  }
+
+  .switch-text {
+    margin: 0;
+    font-size: 0.92rem;
+  }
+
+  .mini-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 0.55rem;
+  }
+
+  .mini-list li {
+    display: flex;
+    gap: 0.55rem;
+    color: var(--text-2);
+    font-size: 0.95rem;
+  }
+
+  .mini-list :global(svg) {
+    color: var(--ok);
+    margin-top: 0.25rem;
+  }
+
+  .sub {
+    font-size: 1.05rem;
+    margin: 1.75rem 0 0.75rem;
+  }
+
+  .mini-steps {
+    padding-left: 1.3rem;
+    margin: 0 0 1.5rem;
+    color: var(--text-2);
+    display: grid;
+    gap: 0.4rem;
+  }
+
+  .mini-steps li::marker {
+    color: var(--gold-600);
+    font-weight: 700;
+  }
+
+  .parts-section {
+    background: var(--surface-2);
+    border-block: 1px solid var(--border);
+  }
+
+  .parts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+    gap: 1rem;
+  }
+
+  .part-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    padding: 1.3rem;
+    border-radius: var(--radius);
+    background: var(--surface);
+    border: 1px solid var(--border);
+  }
+
+  .part-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .part-kind {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 0.2rem 0.55rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--track-sensing) 14%, transparent);
+    color: var(--track-sensing);
+  }
+
+  [data-kind='Actuator'] .part-kind {
+    background: color-mix(in srgb, var(--track-actuation) 14%, transparent);
+    color: var(--track-actuation);
+  }
+
+  [data-kind='Communication'] .part-kind {
+    background: color-mix(in srgb, var(--track-data) 14%, transparent);
+    color: var(--track-data);
+  }
+
+  .part-card h3 {
+    font-size: 1.05rem;
+    margin: 0.2rem 0 0;
+  }
+
+  .part-card dl {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.3rem 0.75rem;
+    margin: 0;
+    font-size: 0.86rem;
+  }
+
+  .part-card dt {
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  .part-card dd {
+    margin: 0;
+    color: var(--text-2);
+  }
+
+  .part-card code {
+    font-size: 0.8rem;
+  }
+
+  .part-labs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin-top: auto;
+    padding-top: 0.4rem;
+  }
+
+  .part-labs a {
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.22rem 0.55rem;
+    border-radius: 999px;
+    background: var(--gold-100);
+    color: #6b4b00;
+    text-decoration: none;
+  }
+
+  .part-labs a:hover {
+    background: var(--gold-200);
+  }
+
+  .img-stack {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .img-stack figure {
+    margin: 0;
+  }
+
+  .img-stack :global(img) {
+    width: 100%;
+    height: auto;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    background: #fff;
+    box-shadow: var(--shadow-md);
+    cursor: zoom-in;
+  }
+
+  .img-stack figcaption {
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin-top: 0.4rem;
+    text-align: center;
+  }
+
+  .tag-flow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-bottom: 1.75rem;
+  }
+
+  .tag-flow span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.35rem 0.75rem 0.35rem 0.35rem;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    font-size: 0.85rem;
+  }
+
+  .tag-flow b {
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--navy-900);
+    color: var(--gold-400);
+    font-size: 0.72rem;
+  }
+
+  .wifi-section {
+    background: var(--surface-2);
+    border-block: 1px solid var(--border);
+  }
+
+  .link-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  .link-grid a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.55rem 0.95rem;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    text-decoration: none;
+    font-weight: 550;
+    font-size: 0.92rem;
+  }
+
+  .link-grid a:hover {
+    border-color: var(--gold-500);
+  }
+
+  @media (max-width: 900px) {
+    .two-col,
+    .hw-hero {
+      grid-template-columns: 1fr;
+    }
+
+    .hw-hero :global(.hero-board) {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  const texts = [
+    'Removes power from all power pin connections.',
+    'Powers the board and breadboard pins, but not the six servo headers.',
+    'Powers the breadboard pins and the servo headers. Use this for motors.',
+  ];
+  document.querySelectorAll<HTMLElement>('[data-switch]').forEach((root) => {
+    const out = root.querySelector<HTMLElement>('[data-switch-text]')!;
+    const btns = [...root.querySelectorAll<HTMLButtonElement>('[data-pos]')];
+    btns.forEach((b) =>
+      b.addEventListener('click', () => {
+        btns.forEach((x) => {
+          x.classList.toggle('active', x === b);
+          x.setAttribute('aria-checked', String(x === b));
+        });
+        out.textContent = texts[Number(b.dataset.pos)];
+      }),
+    );
+  });
+</script>

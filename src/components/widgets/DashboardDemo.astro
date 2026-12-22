@@ -1,0 +1,403 @@
+---
+import Icon from '../Icon.astro';
+
+interface Props {
+  id?: string;
+}
+
+const { id } = Astro.props;
+---
+
+<section class="widget dash" data-dash id={id}>
+  <header class="widget-head">
+    <h3 class="widget-title"><Icon name="layout-dashboard" /> Live IoT dashboard preview</h3>
+    <div class="dash-ctrl">
+      <button class="btn btn-sm btn-primary" type="button" data-dash-toggle>
+        <Icon name="play" size={15} /> <span data-dash-label>Start logging</span>
+      </button>
+    </div>
+  </header>
+  <div class="widget-body">
+    <p class="dash-intro muted">
+      This is the kind of dashboard you'll build in this lab. Press <strong>Start logging</strong> to stream simulated DHT22 readings once per
+      second, or <strong>drop your own <code>data.csv</code></strong> (header <code>iteration,temperature,humidity</code>) to visualize real data.
+    </p>
+
+    <div class="dash-cards">
+      <div class="dash-card temp">
+        <Icon name="thermometer" size={28} />
+        <div><span>Temperature</span><b data-dash-t>--</b><small>°F</small></div>
+      </div>
+      <div class="dash-card hum">
+        <Icon name="droplets" size={28} />
+        <div><span>Humidity</span><b data-dash-h>--</b><small>%</small></div>
+      </div>
+      <div class="dash-card count">
+        <Icon name="hard-drive" size={28} />
+        <div><span>Records</span><b data-dash-n>0</b><small>rows</small></div>
+      </div>
+    </div>
+
+    <div class="dash-charts">
+      <figure>
+        <figcaption>Temperature vs. iteration</figcaption>
+        <svg viewBox="0 0 300 120" preserveAspectRatio="none" data-dash-chart="t"></svg>
+      </figure>
+      <figure>
+        <figcaption>Humidity vs. iteration</figcaption>
+        <svg viewBox="0 0 300 120" preserveAspectRatio="none" data-dash-chart="h"></svg>
+      </figure>
+    </div>
+
+    <div class="dash-summary" data-dash-summary></div>
+
+    <div class="dash-foot">
+      <label class="dash-drop" data-dash-drop>
+        <Icon name="upload" size={18} />
+        <span>Drop <code>data.csv</code> here or <u>browse</u></span>
+        <input type="file" accept=".csv,text/csv" data-dash-file hidden />
+      </label>
+      <button class="btn btn-sm" type="button" data-dash-csv><Icon name="download" size={15} /> Download CSV</button>
+      <button class="btn btn-sm btn-ghost" type="button" data-dash-clear><Icon name="rotate-ccw" size={15} /> Clear</button>
+    </div>
+  </div>
+</section>
+
+<style>
+  .dash-intro {
+    font-size: 0.92rem;
+    margin-bottom: 1rem;
+  }
+
+  .dash-cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.75rem;
+  }
+
+  .dash-card {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 1rem;
+    border-radius: 14px;
+    color: #fff;
+    background: linear-gradient(135deg, var(--navy-900), var(--navy-700));
+  }
+
+  .dash-card.hum {
+    background: linear-gradient(135deg, #0b5e7a, #138aa5);
+  }
+
+  .dash-card.count {
+    background: linear-gradient(135deg, #8a6400, var(--gold-600));
+  }
+
+  .dash-card span {
+    display: block;
+    font-size: 0.75rem;
+    opacity: 0.8;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .dash-card b {
+    font: 700 1.6rem var(--font-mono);
+  }
+
+  .dash-card small {
+    margin-left: 0.25rem;
+    opacity: 0.8;
+  }
+
+  .dash-card b.bump {
+    animation: bump 0.4s ease;
+  }
+
+  @keyframes bump {
+    40% {
+      transform: scale(1.12);
+    }
+  }
+
+  .dash-card b {
+    display: inline-block;
+  }
+
+  .dash-charts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+    margin-top: 0.75rem;
+  }
+
+  figure {
+    margin: 0;
+    padding: 0.75rem;
+    border-radius: 12px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+  }
+
+  figcaption {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 0.4rem;
+  }
+
+  figure svg {
+    width: 100%;
+    height: 120px;
+  }
+
+  figure :global(.area-t) {
+    fill: color-mix(in srgb, var(--navy-600) 18%, transparent);
+  }
+
+  figure :global(.line-t) {
+    fill: none;
+    stroke: var(--navy-600);
+    stroke-width: 2;
+    vector-effect: non-scaling-stroke;
+  }
+
+  figure :global(.area-h) {
+    fill: rgb(19 138 165 / 0.18);
+  }
+
+  figure :global(.line-h) {
+    fill: none;
+    stroke: #138aa5;
+    stroke-width: 2;
+    vector-effect: non-scaling-stroke;
+  }
+
+  :global(:root[data-theme='dark']) figure :global(.line-t) {
+    stroke: var(--gold-400);
+  }
+
+  :global(:root[data-theme='dark']) figure :global(.area-t) {
+    fill: rgb(255 205 58 / 0.15);
+  }
+
+  .dash-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+  }
+
+  .dash-summary :global(div) {
+    padding: 0.55rem 0.7rem;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+
+  .dash-summary :global(b) {
+    display: block;
+    font: 700 1rem var(--font-mono);
+    color: var(--text);
+  }
+
+  .dash-foot {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    align-items: center;
+    margin-top: 1rem;
+  }
+
+  .dash-drop {
+    flex: 1;
+    min-width: 230px;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.7rem 1rem;
+    border-radius: 12px;
+    border: 2px dashed var(--border-strong);
+    color: var(--muted);
+    font-size: 0.88rem;
+    cursor: pointer;
+    transition:
+      border-color 0.2s,
+      background 0.2s;
+  }
+
+  .dash-drop.over,
+  .dash-drop:hover {
+    border-color: var(--gold-500);
+    background: color-mix(in srgb, var(--gold-500) 8%, transparent);
+  }
+
+  @media (max-width: 720px) {
+    .dash-cards,
+    .dash-charts {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<script>
+  interface Rec {
+    i: number;
+    t: number;
+    h: number;
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-dash]').forEach((root) => {
+    const tEl = root.querySelector<HTMLElement>('[data-dash-t]')!;
+    const hEl = root.querySelector<HTMLElement>('[data-dash-h]')!;
+    const nEl = root.querySelector<HTMLElement>('[data-dash-n]')!;
+    const summary = root.querySelector<HTMLElement>('[data-dash-summary]')!;
+    const toggle = root.querySelector<HTMLButtonElement>('[data-dash-toggle]')!;
+    const label = root.querySelector<HTMLElement>('[data-dash-label]')!;
+    const drop = root.querySelector<HTMLElement>('[data-dash-drop]')!;
+    const file = root.querySelector<HTMLInputElement>('[data-dash-file]')!;
+    const charts = {
+      t: root.querySelector<SVGSVGElement>('[data-dash-chart="t"]')!,
+      h: root.querySelector<SVGSVGElement>('[data-dash-chart="h"]')!,
+    };
+
+    let data: Rec[] = [];
+    let timer: number | undefined;
+    let phase = Math.random() * 10;
+
+    const bump = (el: HTMLElement) => {
+      el.classList.remove('bump');
+      void el.offsetWidth;
+      el.classList.add('bump');
+    };
+
+    function chart(key: 't' | 'h') {
+      const svg = charts[key];
+      const vals = data.slice(-120).map((d) => d[key]);
+      if (vals.length < 2) {
+        svg.innerHTML = '';
+        return;
+      }
+      let lo = Math.min(...vals);
+      let hi = Math.max(...vals);
+      if (hi - lo < 2) {
+        lo -= 1;
+        hi += 1;
+      }
+      const pts = vals.map((v, i) => [(i / (vals.length - 1)) * 300, 112 - ((v - lo) / (hi - lo)) * 104]);
+      const line = pts.map((p) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
+      svg.innerHTML = `<polygon class="area-${key}" points="0,120 ${line} 300,120"/><polyline class="line-${key}" points="${line}"/>`;
+    }
+
+    function stats(key: 't' | 'h') {
+      const v = data.map((d) => d[key]);
+      return { min: Math.min(...v), max: Math.max(...v), avg: v.reduce((a, b) => a + b, 0) / v.length };
+    }
+
+    function render() {
+      const last = data[data.length - 1];
+      tEl.textContent = last ? last.t.toFixed(1) : '--';
+      hEl.textContent = last ? last.h.toFixed(1) : '--';
+      nEl.textContent = String(data.length);
+      if (last) {
+        bump(tEl);
+        bump(hEl);
+      }
+      chart('t');
+      chart('h');
+      if (data.length) {
+        const t = stats('t');
+        const h = stats('h');
+        summary.innerHTML = [
+          ['Temp min', t.min, '°F'],
+          ['Temp max', t.max, '°F'],
+          ['Temp avg', t.avg, '°F'],
+          ['RH min', h.min, '%'],
+          ['RH max', h.max, '%'],
+          ['RH avg', h.avg, '%'],
+        ]
+          .map(([l, v, u]) => `<div>${l}<b>${(v as number).toFixed(1)} ${u}</b></div>`)
+          .join('');
+      } else {
+        summary.innerHTML = '';
+      }
+    }
+
+    function sample() {
+      phase += 0.12;
+      const i = (data[data.length - 1]?.i ?? 0) + 1;
+      const t = 71 + Math.sin(phase) * 2.2 + Math.sin(phase * 3.1) * 0.6 + (Math.random() - 0.5) * 0.6;
+      const h = 47 - Math.sin(phase) * 4 + (Math.random() - 0.5) * 1.4;
+      data.push({ i, t: Math.round(t * 10) / 10, h: Math.round(h * 10) / 10 });
+      render();
+    }
+
+    function setRunning(on: boolean) {
+      if (on && timer === undefined) {
+        sample();
+        timer = window.setInterval(sample, 1000);
+      } else if (!on && timer !== undefined) {
+        clearInterval(timer);
+        timer = undefined;
+      }
+      label.textContent = on ? 'Stop logging' : 'Start logging';
+    }
+
+    function parseCsv(text: string) {
+      const lines = text.trim().split(/\r?\n/).filter(Boolean);
+      const start = /[a-z]/i.test(lines[0] ?? '') ? 1 : 0;
+      const recs: Rec[] = [];
+      for (const line of lines.slice(start)) {
+        const [i, t, h] = line.split(/[,;\t]/).map((s) => Number(s.trim()));
+        if ([i, t, h].every(Number.isFinite)) recs.push({ i, t, h });
+      }
+      return recs;
+    }
+
+    async function load(f: File) {
+      const recs = parseCsv(await f.text());
+      if (!recs.length) {
+        alert('Could not find rows like "iteration,temperature,humidity" in that file.');
+        return;
+      }
+      setRunning(false);
+      data = recs;
+      render();
+    }
+
+    toggle.addEventListener('click', () => setRunning(timer === undefined));
+    root.querySelector('[data-dash-clear]')!.addEventListener('click', () => {
+      setRunning(false);
+      data = [];
+      render();
+    });
+    root.querySelector('[data-dash-csv]')!.addEventListener('click', () => {
+      const csv = ['iteration,temperature,humidity', ...data.map((d) => `${d.i},${d.t},${d.h}`)].join('\n');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+      a.download = 'data.csv';
+      a.click();
+      URL.revokeObjectURL(a.href);
+    });
+
+    file.addEventListener('change', () => file.files?.[0] && load(file.files[0]));
+    drop.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      drop.classList.add('over');
+    });
+    drop.addEventListener('dragleave', () => drop.classList.remove('over'));
+    drop.addEventListener('drop', (e) => {
+      e.preventDefault();
+      drop.classList.remove('over');
+      const f = e.dataTransfer?.files[0];
+      if (f) load(f);
+    });
+
+    new IntersectionObserver((entries) => {
+      if (!entries[0].isIntersecting) setRunning(false);
+    }).observe(root);
+
+    render();
+  });
+</script>

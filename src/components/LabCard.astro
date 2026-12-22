@@ -1,0 +1,194 @@
+---
+import Icon from './Icon.astro';
+import { TRACKS, url } from '../lib/site';
+import { labHref, type Lab } from '../lib/labs';
+
+interface Props {
+  lab: Lab;
+  compact?: boolean;
+}
+
+const { lab, compact = false } = Astro.props;
+const d = lab.data;
+const track = TRACKS[d.track];
+---
+
+<a
+  class:list={['lab-card', { compact }]}
+  href={url(labHref(lab))}
+  data-lab-card={lab.id}
+  data-track={d.track}
+  data-search={`${d.number} ${d.title} ${d.summary} ${d.skills.join(' ')} ${d.track}`.toLowerCase()}
+  style={`--track:${track.color}`}
+>
+  <div class="lc-top">
+    <span class="lc-num">{d.number}</span>
+    <span class="chip chip-track"><Icon name={track.icon} size={13} /> {d.track}</span>
+    <span class="lc-done" title="Completed"><Icon name="circle-check" size={20} /></span>
+  </div>
+  <h3>{d.title}</h3>
+  {!compact && <p>{d.summary}</p>}
+  <div class="lc-meta">
+    <span><Icon name="clock" size={14} /> {d.duration}</span>
+    <span><Icon name="gauge" size={14} /> {d.level}</span>
+  </div>
+  {
+    !compact && (
+      <div class="lc-skills">
+        {d.skills.slice(0, 3).map((s) => (
+          <span>{s}</span>
+        ))}
+        {d.skills.length > 3 && <span>+{d.skills.length - 3}</span>}
+      </div>
+    )
+  }
+  <span class="lc-go">Open lab <Icon name="arrow-right" size={16} /></span>
+</a>
+
+<style>
+  .lab-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    padding: 1.35rem;
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    text-decoration: none;
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+    transition:
+      transform 0.22s ease,
+      box-shadow 0.25s ease,
+      border-color 0.2s ease;
+  }
+
+  .lab-card::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 4px;
+    background: var(--track);
+    transform: scaleX(0.25);
+    transform-origin: left;
+    transition: transform 0.35s ease;
+  }
+
+  .lab-card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-lg);
+    border-color: color-mix(in srgb, var(--track) 40%, var(--border));
+  }
+
+  .lab-card:hover::before {
+    transform: scaleX(1);
+  }
+
+  .lc-top {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .lc-num {
+    display: grid;
+    place-items: center;
+    min-width: 42px;
+    height: 42px;
+    padding: 0 0.4rem;
+    border-radius: 13px;
+    background: var(--navy-900);
+    color: var(--gold-400);
+    font: 700 1.1rem var(--font-display);
+  }
+
+  :global(:root[data-theme='dark']) .lc-num {
+    background: var(--surface-2);
+  }
+
+  .lc-done {
+    margin-left: auto;
+    color: var(--ok);
+    opacity: 0;
+    transform: scale(0.6);
+    transition: all 0.25s;
+  }
+
+  .lab-card.is-done .lc-done {
+    opacity: 1;
+    transform: none;
+  }
+
+  .lab-card.is-done .lc-num {
+    background: var(--ok);
+    color: #fff;
+  }
+
+  h3 {
+    font-size: 1.15rem;
+    margin: 0.25rem 0 0;
+  }
+
+  p {
+    margin: 0;
+    color: var(--text-2);
+    font-size: 0.93rem;
+    line-height: 1.55;
+  }
+
+  .lc-meta {
+    display: flex;
+    gap: 1rem;
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+
+  .lc-meta span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+  }
+
+  .lc-skills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+
+  .lc-skills span {
+    font-size: 0.74rem;
+    padding: 0.2rem 0.55rem;
+    border-radius: 999px;
+    background: var(--surface-2);
+    color: var(--text-2);
+  }
+
+  .lc-go {
+    margin-top: auto;
+    padding-top: 0.4rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-weight: 650;
+    font-size: 0.88rem;
+    color: var(--link);
+  }
+
+  .lc-go :global(svg) {
+    transition: transform 0.2s;
+  }
+
+  .lab-card:hover .lc-go :global(svg) {
+    transform: translateX(4px);
+  }
+
+  .compact {
+    padding: 1.1rem;
+  }
+
+  .compact h3 {
+    font-size: 1.02rem;
+  }
+</style>

@@ -1,0 +1,86 @@
+---
+title: Programming Basics with Blockly
+number: '2'
+order: 2
+summary: Learn variables, if-statements, loops and functions by building a program that tells odd numbers from even ones.
+track: Foundations
+duration: ~2 hours
+level: Beginner
+skills: [Variables, If / else, Loops, Functions, Remainder operator]
+goals:
+  - Define and use variables
+  - Use an if-statement for logical comparison
+  - Repeat actions with a loop
+  - Organize code into a reusable function
+materials:
+  - BlocklyProp Solo
+  - Propeller Activity Board WX
+  - Parallax USB programming cable
+quiz:
+  - q: What is 17 remainder 2?
+    options: ['0', '1', '8', '8.5']
+    answer: 1
+    explain: 17 = 2 × 8 + 1, so the remainder is 1, which means 17 is odd.
+  - q: Why put the odd/even check inside a function?
+    options: ['Functions run faster than loops', 'It keeps the main block short and lets you reuse the logic', 'BlocklyProp requires it', 'Functions print automatically']
+    answer: 1
+    explain: Functions organize code into named, reusable pieces, which makes programs easier to read and maintain.
+  - q: Which block keeps asking the user for new numbers indefinitely?
+    options: ['pause (ms)', 'repeat forever', 'terminal new line', 'comment']
+    answer: 1
+---
+
+## The challenge
+
+Create a script that:
+
+1. Gets a number from the user,
+2. Identifies whether the number is **odd** or **even**, and
+3. Prints the outcome in the terminal, e.g. *"This is an EVEN number!"*
+
+Save your work periodically as you go.
+
+<OddEvenTester />
+
+## Program structure
+
+Your script should have two main parts:
+
+- **Main block**
+  - At the start, print a new line (*terminal new line*) and a prompt such as *"Enter a number:"* (*terminal print text*).
+  - A continuous loop (*repeat forever*) that asks the user for a number (*terminal receive*).
+  - A call to your function that decides whether the number is odd or even.
+- **Your function**
+  - Identifies whether the number is odd or even.
+  - Prints the result in the terminal, e.g. *"This is an ODD number."*
+
+## Hints
+
+<Callout type="tip" title="Use the remainder">
+A number is **even** if dividing it by 2 leaves no remainder, and **odd** otherwise. Use the *math operation* block and switch it to **remainder after division** in its mutation (gear) window.
+</Callout>
+
+![Math operation block set to remainder after division](../../assets/images/learning-modules/Lab_2/image1.png)
+
+Then use an *if* block to test the remainder:
+
+| Remainder | Meaning |
+| --- | --- |
+| `remainder = 0` | the number is **even** |
+| `remainder ≠ 0` | the number is **odd** |
+
+Add comments to your code. They make it more readable, easier to maintain and easier for others to understand.
+
+<Callout type="deliverable">
+Your program saved as a `.svg` file.
+</Callout>
+
+## Useful resources
+
+- [Propeller BlocklyProp Block Reference ↗](https://learn.parallax.com/support/reference/propeller-blocklyprop-block-reference)
+- [Variable Blocks ↗](https://learn.parallax.com/tutorials/language/blocklyprop/simple-blocklyprop-programs-propeller-boards/variable-blocks)
+- [Terminal Talk ↗](https://learn.parallax.com/tutorials/language/blocklyprop/simple-blocklyprop-programs-propeller-boards/terminal-talk)
+- [Values and Math Blocks ↗](https://learn.parallax.com/tutorials/language/blocklyprop/simple-blocklyprop-programs-propeller-boards/values-and-math-blocks)
+- [Making Decisions ↗](https://learn.parallax.com/tutorials/language/blocklyprop/simple-blocklyprop-programs-propeller-boards/making-decisions)
+- [Blocks that Repeat ↗](https://learn.parallax.com/tutorials/language/blocklyprop/simple-blocklyprop-programs-propeller-boards/blocks-repeat)
+- [Functions ↗](https://learn.parallax.com/support/reference/propeller-blocklyprop-block-reference/functions)
