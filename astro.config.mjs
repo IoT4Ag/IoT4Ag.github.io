@@ -4,8 +4,7 @@ import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 
 export default defineConfig({
-  site: 'https://ucdavis-agtech-lab.github.io',
-  base: '/IoT4Ag',
+  site: 'https://iot4ag.github.io',
   trailingSlash: 'ignore',
   integrations: [mdx({ gfm: true }), sitemap()],
   server: { port: 4000 },

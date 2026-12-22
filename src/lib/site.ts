@@ -4,7 +4,7 @@ export const SITE = {
   description:
     'A free, hands-on course on the Internet of Things for agriculture. Program a microcontroller, read real sensors, drive actuators and build a smart plant pot, step by step.',
   org: 'UC Davis · Biological & Agricultural Engineering',
-  repo: 'https://github.com/UCDavis-AgTech-Lab/IoT4Ag',
+  repo: 'https://github.com/IoT4Ag/IoT4Ag.github.io',
   lab: 'https://github.com/UCDavis-AgTech-Lab',
 };
 
@@ -26,7 +26,7 @@ export const TRACKS = {
 
 export type Track = keyof typeof TRACKS;
 
-/** Prefix an internal path with the deploy base (e.g. `/IoT4Ag`). */
+/** Prefix an internal path with the configured deploy base (empty when served from the domain root). */
 export function url(path = '/'): string {
   const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   if (/^(https?:|mailto:|#)/.test(path)) return path;

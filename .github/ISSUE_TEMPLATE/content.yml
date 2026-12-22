@@ -1,0 +1,22 @@
+name: Lab content issue
+description: A typo, unclear step, broken image or outdated instruction in a lab
+labels: [content]
+body:
+  - type: input
+    id: page
+    attributes:
+      label: Page
+      description: Link to the page (and section, if possible)
+      placeholder: https://iot4ag.github.io/labs/lab-04#...
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What's wrong?
+    validations:
+      required: true
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: Suggested fix (optional)
